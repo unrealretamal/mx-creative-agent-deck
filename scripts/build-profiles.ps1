@@ -443,8 +443,82 @@ function Draw-RichEmblem {
                 $wavePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 251, 191, 36), 3.0)
                 $wavePen.StartCap = 'Round'; $wavePen.EndCap = 'Round'
                 $g.DrawArc($wavePen, 47, 23, 12, 18, -55, 110)
-                $g.DrawArc($wavePen, 51, 18, 16, 28, -55, 110)
                 $wavePen.Dispose()
+            }
+            'wow_mount' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # Golden winged mount emblem (horseshoe + wings)
+                $goldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 251, 191, 36), 4.5)
+                $goldPen.StartCap = 'Round'; $goldPen.EndCap = 'Round'
+                $g.DrawArc($goldPen, 31, 17, 28, 30, 150, 240)
+                $w1 = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(29,28)),(New-Object System.Drawing.PointF(17,20)),(New-Object System.Drawing.PointF(20,30)),(New-Object System.Drawing.PointF(28,34)))
+                $w2 = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(61,28)),(New-Object System.Drawing.PointF(73,20)),(New-Object System.Drawing.PointF(70,30)),(New-Object System.Drawing.PointF(62,34)))
+                $g.FillPolygon($brushW, $w1); $g.FillPolygon($brushW, $w2)
+                $g.FillEllipse($brushW, 41, 28, 8, 8)
+                $goldPen.Dispose()
+            }
+            'wm_square' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $sqB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 56, 189, 248))
+                $sqP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 224, 242, 254), 3.0)
+                $g.FillRectangle($sqB, 30, 18, 30, 30)
+                $g.DrawRectangle($sqP, 30, 18, 30, 30)
+                $sqB.Dispose(); $sqP.Dispose()
+            }
+            'wm_triangle' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $tri = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(45,15)),(New-Object System.Drawing.PointF(63,47)),(New-Object System.Drawing.PointF(27,47)))
+                $trB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 34, 197, 94))
+                $trP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 220, 252, 231), 3.0)
+                $g.FillPolygon($trB, $tri); $g.DrawPolygon($trP, $tri)
+                $trB.Dispose(); $trP.Dispose()
+            }
+            'wm_diamond' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $dia = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(45,14)),(New-Object System.Drawing.PointF(63,33)),(New-Object System.Drawing.PointF(45,51)),(New-Object System.Drawing.PointF(27,33)))
+                $diB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 192, 132, 252))
+                $diP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 243, 232, 255), 3.0)
+                $g.FillPolygon($diB, $dia); $g.DrawPolygon($diP, $dia)
+                $diB.Dispose(); $diP.Dispose()
+            }
+            'wm_star' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                $pts = New-Object System.Collections.ArrayList
+                for ($i = 0; $i -lt 10; $i++) {
+                    $ang = (-90 + $i * 36) * [Math]::PI / 180.0
+                    $rad = if ($i % 2 -eq 0) { 19.0 } else { 8.5 }
+                    [void]$pts.Add((New-Object System.Drawing.PointF((45 + [Math]::Cos($ang) * $rad), (33 + [Math]::Sin($ang) * $rad))))
+                }
+                $stB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 250, 204, 21))
+                $stP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 254, 249, 195), 2.2)
+                $arr = [System.Drawing.PointF[]]$pts.ToArray([System.Drawing.PointF])
+                $g.FillPolygon($stB, $arr); $g.DrawPolygon($stP, $arr)
+                $stB.Dispose(); $stP.Dispose()
+            }
+            'wm_circle' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $ciB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 251, 146, 60))
+                $ciP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 255, 237, 213), 3.2)
+                $g.FillEllipse($ciB, 28, 16, 34, 34)
+                $g.DrawEllipse($ciP, 28, 16, 34, 34)
+                $g.FillEllipse($brushD, 39, 27, 12, 12)
+                $ciB.Dispose(); $ciP.Dispose()
+            }
+            'wm_moon' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $mB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 191, 219, 254))
+                $g.FillEllipse($mB, 28, 16, 32, 32)
+                $cutB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 18, 24, 38))
+                $g.FillEllipse($cutB, 38, 14, 26, 26)
+                $mB.Dispose(); $cutB.Dispose()
+            }
+            'wm_clear' {
+                $g.FillEllipse($glow, 21, 10, 48, 48)
+                $clP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 248, 113, 113), 4.0)
+                $clP.StartCap = 'Round'; $clP.EndCap = 'Round'
+                $g.DrawEllipse($clP, 28, 16, 34, 34)
+                $g.DrawLine($clP, 33, 45, 57, 21)
+                $clP.Dispose()
             }
             default {
                 $g.FillEllipse($glow, 23, 11, 44, 44)
@@ -882,6 +956,24 @@ $K = @{
     WoW_I       = 'KeyI___403249161___I___win-73#¤%&+?0#¤%&+?403249161#¤%&+?23'
     WoW_NumLock = 'NumLock___403249161___NumLock___win-144#¤%&+?0#¤%&+?403249161#¤%&+?69'
     WoW_PrtScr  = 'PrintScreen___403249161___PrintScreen___win-44#¤%&+?0#¤%&+?403249161#¤%&+?55'
+    # Isolated F13-F21 & Shift+F13-F21 keys for World of Warcraft (ZERO conflict with spells/WASD/chat!)
+    F13         = 'F13___403249161___F13___win-124#¤%&+?0#¤%&+?403249161#¤%&+?100'
+    F14         = 'F14___403249161___F14___win-125#¤%&+?0#¤%&+?403249161#¤%&+?101'
+    F15         = 'F15___403249161___F15___win-126#¤%&+?0#¤%&+?403249161#¤%&+?102'
+    F16         = 'F16___403249161___F16___win-127#¤%&+?0#¤%&+?403249161#¤%&+?103'
+    F17         = 'F17___403249161___F17___win-128#¤%&+?0#¤%&+?403249161#¤%&+?104'
+    F18         = 'F18___403249161___F18___win-129#¤%&+?0#¤%&+?403249161#¤%&+?105'
+    F19         = 'F19___403249161___F19___win-130#¤%&+?0#¤%&+?403249161#¤%&+?106'
+    F20         = 'F20___403249161___F20___win-131#¤%&+?0#¤%&+?403249161#¤%&+?107'
+    ShiftF13    = 'Shift+F13___403249161___Shift+F13___win-124#¤%&+?2#¤%&+?403249161#¤%&+?100'
+    ShiftF14    = 'Shift+F14___403249161___Shift+F14___win-125#¤%&+?2#¤%&+?403249161#¤%&+?101'
+    ShiftF15    = 'Shift+F15___403249161___Shift+F15___win-126#¤%&+?2#¤%&+?403249161#¤%&+?102'
+    ShiftF16    = 'Shift+F16___403249161___Shift+F16___win-127#¤%&+?2#¤%&+?403249161#¤%&+?103'
+    ShiftF17    = 'Shift+F17___403249161___Shift+F17___win-128#¤%&+?2#¤%&+?403249161#¤%&+?104'
+    ShiftF18    = 'Shift+F18___403249161___Shift+F18___win-129#¤%&+?2#¤%&+?403249161#¤%&+?105'
+    ShiftF19    = 'Shift+F19___403249161___Shift+F19___win-130#¤%&+?2#¤%&+?403249161#¤%&+?106'
+    ShiftF20    = 'Shift+F20___403249161___Shift+F20___win-131#¤%&+?2#¤%&+?403249161#¤%&+?107'
+    ShiftF21    = 'Shift+F21___403249161___Shift+F21___win-132#¤%&+?2#¤%&+?403249161#¤%&+?108'
     Shift1      = 'Shift+Digit1___67699721___Shift+1___'
     ShiftP      = 'Shift+KeyP___67699721___Shift+P___'
     AltZ        = 'AltOrOption+KeyZ___67699721___Alt+Z___'
@@ -1259,31 +1351,45 @@ $AppSpecs = @(
         extraPlugins = @('DefaultWin')
         pages = @(
             @{
-                name = 'WoW UI'
+                name = 'Montura & Raid'
                 keys = @(
-                    @{ name = 'Mapa';         label = 'Mapa';       symbol = 'wow_map';     accent = '#F59E0B'; bg = '#1A140C'; type = 'key'; key = $K.WoW_M }
-                    @{ name = 'Mochilas';     label = 'Bolsas';     symbol = 'wow_bag';     accent = '#FBBF24'; bg = '#1A140C'; type = 'key'; key = $K.WoW_B }
-                    @{ name = 'Personaje';    label = 'Personaje';  symbol = 'wow_shield';  accent = '#38BDF8'; bg = '#0F1620'; type = 'key'; key = $K.WoW_C }
-                    @{ name = 'Talentos';     label = 'Talentos';   symbol = 'wow_talents'; accent = '#A78BFA'; bg = '#161121'; type = 'key'; key = $K.WoW_N }
-                    @{ name = 'Hechizos';     label = 'Hechizos';   symbol = 'wow_book';    accent = '#60A5FA'; bg = '#0F1620'; type = 'key'; key = $K.WoW_P }
-                    @{ name = 'Grupo LFG';    label = 'LFG / M+';   symbol = 'wow_eye';     accent = '#34D399'; bg = '#0E1B16'; type = 'key'; key = $K.WoW_I }
-                    @{ name = 'Auto-Run';     label = 'Auto-Run';   symbol = 'run';         accent = '#22D3EE'; bg = '#0D191F'; type = 'key'; key = $K.WoW_NumLock }
-                    @{ name = 'Monturas';     label = 'Monturas';   symbol = 'wow_talents'; accent = '#F59E0B'; bg = '#1A140C'; type = 'key'; key = $K.ShiftP }
-                    @{ name = 'Ocultar UI';   label = 'Foto UI';    symbol = 'camera';      accent = '#F472B6'; bg = '#1B1018'; type = 'key'; key = $K.AltZ }
+                    @{ name = 'Montura';       label = 'Montura';     symbol = 'wow_mount';  accent = '#FBBF24'; bg = '#1B150B'; badge = 'F13'; type = 'key'; key = $K.F13 }
+                    @{ name = 'Ready Check';   label = 'Ready';       symbol = 'wow_ready';  accent = '#22C55E'; bg = '#0D1C13'; badge = 'F14'; type = 'key'; key = $K.F14 }
+                    @{ name = 'Pull 10s';      label = 'Pull 10s';    symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#1B150B'; badge = 'F15'; type = 'key'; key = $K.F15 }
+                    @{ name = 'Reload UI';     label = 'Reload UI';   symbol = 'wow_reload'; accent = '#38BDF8'; bg = '#0E1721'; badge = 'F16'; type = 'key'; key = $K.F16 }
+                    @{ name = 'Obj Calavera';  label = 'Calavera';    symbol = 'wow_skull';  accent = '#F8FAFC'; bg = '#1A1B20'; badge = 'F17'; type = 'key'; key = $K.F17 }
+                    @{ name = 'Obj Cruz';      label = 'Cruz';        symbol = 'wow_cross';  accent = '#EF4444'; bg = '#1F1012'; badge = 'F18'; type = 'key'; key = $K.F18 }
+                    @{ name = 'Obj Luna';      label = 'Luna CC';     symbol = 'wm_moon';    accent = '#93C5FD'; bg = '#101724'; badge = 'F19'; type = 'key'; key = $K.F19 }
+                    @{ name = 'Quitar Marca';  label = 'Sin Marca';   symbol = 'wm_clear';   accent = '#94A3B8'; bg = '#14171E'; badge = 'F20'; type = 'key'; key = $K.F20 }
+                    @{ name = 'Ocultar UI';    label = 'Foto UI';     symbol = 'camera';     accent = '#F472B6'; bg = '#1B1018'; type = 'key'; key = $K.AltZ }
                 )
             },
             @{
-                name = 'Raid & M+'
+                name = 'Suelo (World Markers)'
                 keys = @(
-                    @{ name = 'Ready Check';  label = 'Ready';      symbol = 'wow_ready';  accent = '#22C55E'; bg = '#0D1C13'; type = 'wow_slash'; text = '/readycheck' }
-                    @{ name = 'Pull 10s';     label = 'Pull 10s';   symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#1B150B'; type = 'wow_slash'; text = '/countdown 10' }
-                    @{ name = 'Reload UI';    label = 'Reload UI';  symbol = 'wow_reload'; accent = '#38BDF8'; bg = '#0E1721'; type = 'wow_slash'; text = '/reload' }
-                    @{ name = 'Mark Skull';   label = 'Calavera';   symbol = 'wow_skull';  accent = '#F8FAFC'; bg = '#1A1B20'; type = 'wow_slash'; text = '/tm 8' }
-                    @{ name = 'Mark Cross';   label = 'Cruz';       symbol = 'wow_cross';  accent = '#EF4444'; bg = '#1F1012'; type = 'wow_slash'; text = '/tm 7' }
-                    @{ name = 'Clear Mark';   label = 'Sin Marca';  symbol = 'minus';      accent = '#94A3B8'; bg = '#14171E'; type = 'wow_slash'; text = '/tm 0' }
-                    @{ name = 'Screenshot';   label = 'Captura';    symbol = 'camera';     accent = '#A78BFA'; bg = '#161121'; type = 'key';       key = $K.WoW_PrtScr }
-                    @{ name = 'Play Pause';   nativeRef = '$DefaultWin___MediaPlayPause' }
-                    @{ name = 'Next Track';   nativeRef = '$DefaultWin___MediaNextTrack' }
+                    @{ name = 'Suelo Azul';      label = 'Cuadrado';   symbol = 'wm_square';   accent = '#38BDF8'; bg = '#0D1924'; badge = 'WM1'; type = 'key'; key = $K.ShiftF13 }
+                    @{ name = 'Suelo Verde';     label = 'Triangulo';  symbol = 'wm_triangle'; accent = '#22C55E'; bg = '#0D1C13'; badge = 'WM2'; type = 'key'; key = $K.ShiftF14 }
+                    @{ name = 'Suelo Morado';    label = 'Rombo';      symbol = 'wm_diamond';  accent = '#C084FC'; bg = '#191124'; badge = 'WM3'; type = 'key'; key = $K.ShiftF15 }
+                    @{ name = 'Suelo Rojo';      label = 'Cruz';       symbol = 'wow_cross';   accent = '#EF4444'; bg = '#1F1012'; badge = 'WM4'; type = 'key'; key = $K.ShiftF16 }
+                    @{ name = 'Suelo Amarillo';  label = 'Estrella';   symbol = 'wm_star';     accent = '#FACC15'; bg = '#1C180B'; badge = 'WM5'; type = 'key'; key = $K.ShiftF17 }
+                    @{ name = 'Suelo Naranja';   label = 'Circulo';    symbol = 'wm_circle';   accent = '#FB923C'; bg = '#1D140C'; badge = 'WM6'; type = 'key'; key = $K.ShiftF18 }
+                    @{ name = 'Suelo Luna';      label = 'Luna';       symbol = 'wm_moon';     accent = '#93C5FD'; bg = '#101724'; badge = 'WM7'; type = 'key'; key = $K.ShiftF19 }
+                    @{ name = 'Suelo Calavera';  label = 'Calavera';   symbol = 'wow_skull';   accent = '#F8FAFC'; bg = '#1A1B20'; badge = 'WM8'; type = 'key'; key = $K.ShiftF20 }
+                    @{ name = 'Limpiar Suelo';   label = 'Limpiar';    symbol = 'wm_clear';    accent = '#F87171'; bg = '#1E1113'; badge = 'CLR'; type = 'key'; key = $K.ShiftF21 }
+                )
+            },
+            @{
+                name = 'Discord & Sound'
+                keys = @(
+                    @{ name = 'Discord Mute';       label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#121426'; type = 'key'; key = $K.CtrlAltF10 }
+                    @{ name = 'Discord Deafen';     label = 'Deafen';      symbol = 'deafen';     accent = '#F59E0B'; bg = '#1A150D'; type = 'key'; key = $K.CtrlAltF11 }
+                    @{ name = 'Discord Hangup';     label = 'Colgar';      symbol = 'hangup';     accent = '#EF4444'; bg = '#1F1012'; type = 'key'; key = $K.CtrlAltF12 }
+                    @{ name = 'Soundboard Overlay'; label = 'Soundboard';  symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; type = 'key'; key = $K.CtrlGrave }
+                    @{ name = 'Maricarmen Sound';   label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
+                    @{ name = 'Sound 2';            label = 'Sound 2';     symbol = 'soundboard'; accent = '#A78BFA'; bg = '#161121'; badge = '2';   type = 'key'; key = $K.CtrlAltF2 }
+                    @{ name = 'Sound 3';            label = 'Sound 3';     symbol = 'soundboard'; accent = '#34D399'; bg = '#0E1B16'; badge = '3';   type = 'key'; key = $K.CtrlAltF3 }
+                    @{ name = 'Play Pause';         nativeRef = '$DefaultWin___MediaPlayPause' }
+                    @{ name = 'Open Discord';       label = '';            logoPng = $WL.Discord; accent = '#5865F2'; bg = '#121426'; type = 'app'; exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
                 )
             },
             @{
@@ -1298,20 +1404,6 @@ $AppSpecs = @(
                     $HomeAction
                     @{ name = 'Mute Vol';     nativeRef = '$DefaultWin___ResetVolume' }
                     @{ name = 'Clip NVIDIA';  label = '';           logoPng  = $WL.Nvidia;       accent = '#22C55E'; bg = '#0E1912'; badge = 'CLIP'; type = 'key'; key = $K.AltF10 }
-                )
-            },
-            @{
-                name = 'Discord & Sound'
-                keys = @(
-                    @{ name = 'Discord Mute';      label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#121426'; type = 'key';       key = $K.CtrlAltF10 }
-                    @{ name = 'Discord Deafen';    label = 'Deafen';      symbol = 'deafen';     accent = '#F59E0B'; bg = '#1A150D'; type = 'key';       key = $K.CtrlAltF11 }
-                    @{ name = 'Discord Hangup';    label = 'Colgar';      symbol = 'hangup';     accent = '#EF4444'; bg = '#1F1012'; type = 'key';       key = $K.CtrlAltF12 }
-                    @{ name = 'Soundboard Overlay';label = 'Soundboard';  symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; type = 'key';       key = $K.CtrlGrave }
-                    @{ name = 'Maricarmen Sound';  label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
-                    @{ name = 'Maricarmen Chat';   label = 'Maricarmen';  symbol = 'maricarmen'; accent = '#FBBF24'; bg = '#1E170B'; badge = 'YELL'; type = 'wow_slash'; text = '/y Hasta luego, Maricarmen!' }
-                    @{ name = 'Sound 2';           label = 'Sound 2';     symbol = 'soundboard'; accent = '#A78BFA'; bg = '#161121'; type = 'key';       key = $K.CtrlAltF2 }
-                    @{ name = 'Sound 3';           label = 'Sound 3';     symbol = 'soundboard'; accent = '#34D399'; bg = '#0E1B16'; type = 'key';       key = $K.CtrlAltF3 }
-                    @{ name = 'Open Discord';      label = '';            logoPng = $WL.Discord; accent = '#5865F2'; bg = '#121426'; type = 'app';       exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
                 )
             }
         )

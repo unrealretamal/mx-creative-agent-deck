@@ -15,7 +15,7 @@ Most community MX Creative Console setups are macOS-only (AppleScript + Swift). 
 - **Fetches official high-resolution logos** + extracts native `.exe` icons + renders crisp GDI+ full-color emblems (no generic monochrome wireframes).
 - **Auto-switches profiles per active window** across **Cursor**, **Antigravity**, **Windows Terminal**, **PowerShell**, **Discord**, **Grok Bot**, **Granola**, **Pencil**, and **World of Warcraft**.
 - **Monitors ALL your live AI coding agents in one place** via [AgentPad](https://github.com/rickcrawford/agentpad) — adding native live hooks for **Cursor** (`~/.cursor/hooks.json`, preserving Logitech's official Cursor hooks) and **OpenCode** (`~/.config/opencode/plugins/agentpad.js`) alongside **Claude Code**, **Codex CLI**, and **Antigravity CLI (`agy`)**.
-- **Fixes World of Warcraft Raid & M+ macros on Windows** — eliminates the `Ctrl+V` clipboard conflict (which toggles WoW Nameplates) and injects explicit Windows **hardware scan codes** for DirectX/RawInput reliability. 100% Blizzard-safe (1 press = 1 native UI/chat action, zero combat automation).
+- **Zero-conflict World of Warcraft Raid & Mythic+ deck** — uses isolated Windows **`F13`–`F20`** & **`Shift+F13`–`Shift+F21`** keys (never `SendText` chat typing, so it can NEVER accidentally trigger spells or leave chat open!). Dedicated **Mount**, **Ready Check**, **Pull 10s**, **Target Markers**, and all **8 World Markers + Clear Ground Markers** (`WM1`–`WM8`, `CLR`). 100% Blizzard-safe.
 - **Always backs up first** — every install creates a timestamped backup of `Loupedeck70` + portable `.lp5` profile exports in `Downloads\MXCreativeAgentDeck\`.
 
 ---
@@ -29,12 +29,12 @@ Most community MX Creative Console setups are macOS-only (AppleScript + Swift). 
     <td align="center"><img src="assets/previews/gaming-page3.png" width="240" /><br/><b>General — Page 3</b><br/>Gaming & Media</td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/previews/wow-ui.png" width="240" /><br/><b>WoW — Page 1</b><br/>UI Shortcuts (Scan Codes)</td>
-    <td align="center"><img src="assets/previews/wow-raid.png" width="240" /><br/><b>WoW — Page 2</b><br/>Raid & M+ (No Ctrl+V)</td>
-    <td align="center"><img src="assets/previews/wow-tools.png" width="240" /><br/><b>WoW — Page 3</b><br/>Web Tools, CurseForge & NVIDIA Clip</td>
+    <td align="center"><img src="assets/previews/wow-raid.png" width="240" /><br/><b>WoW — Page 1</b><br/>Mount, Ready, Pull & Target Marks (F13-F20)</td>
+    <td align="center"><img src="assets/previews/wow-world-markers.png" width="240" /><br/><b>WoW — Page 2</b><br/>All 8 World Markers + Clear (Shift+F13-F21)</td>
+    <td align="center"><img src="assets/previews/wow-discord.png" width="240" /><br/><b>WoW — Page 3</b><br/>Discord Call & Soundboard In-Game</td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/previews/wow-discord.png" width="240" /><br/><b>WoW — Page 4</b><br/>Discord Call & Soundboard In-Game</td>
+    <td align="center"><img src="assets/previews/wow-tools.png" width="240" /><br/><b>WoW — Page 4</b><br/>Web Tools, CurseForge & NVIDIA Clip</td>
     <td align="center"><img src="assets/previews/discord-call.png" width="240" /><br/><b>Discord — Page 1</b><br/>Voice Call, Soundboard & Quick Switch</td>
     <td align="center"><img src="assets/previews/discord-soundboard.png" width="240" /><br/><b>Discord — Page 2</b><br/>Dedicated Soundboard Slots</td>
   </tr>
@@ -108,14 +108,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\generate-previews.ps1 -StageD
 
 ---
 
-## Why World of Warcraft Raid Macros Work Here
+## Why World of Warcraft Uses `F13`–`F21` (Zero Chat / Zero Accidental Spells)
 
-Default `SendText` macros in Logi Options+ fail in World of Warcraft for three reasons:
-1. **`useClipboard: "true"` sends `Ctrl+V`**, which in WoW is bound by default to **Show All Nameplates** instead of pasting into chat.
-2. **Missing Windows hardware scan codes** cause DirectX/RawInput games to drop synthetic `Return` or UI keystrokes.
-3. **Chat frame open delay** — sending characters immediately after `Return` drops the leading `/` unless a ~`200ms` pause is inserted.
+Typing `/readycheck` or `/tm 8` via macro `SendText` in WoW is fragile: any timing hiccup sends raw letters (`r`, `e`, `a`, `8`, `1`, `0`) straight into your combat keybinds and casts unintended spells or leaves chat open.
 
-Every WoW slash macro in this deck uses `Return` (scan code `28`) → `Sleep 200ms` → `SendText` (`useClipboard: "false"`) → `Sleep 150ms` → `Return` (scan code `28`), and every UI shortcut includes its exact Windows hardware scan code.
+Instead, this WoW deck uses **zero `SendText`** — only isolated **`F13`–`F20`** and **`Shift+F13`–`Shift+F21`** keys (which don't exist on physical keyboards, so they never conflict with `WASD`, spells, or Windows):
+
+| Page | Key | Signal | Recommended WoW Binding / Macro |
+| :--- | :--- | :--- | :--- |
+| **Page 1 (Montura & Raid)** | Montura | `F13` | Summon Favorite Mount (or mount macro) |
+| **Page 1** | Ready / Pull 10s / Reload | `F14` / `F15` / `F16` | `/readycheck` · `/countdown 10` · `/reload` |
+| **Page 1** | Calavera / Cruz / Luna / Sin Marca | `F17`–`F20` | Native *Options → Keybindings → Target Markers* |
+| **Page 2 (World Markers)** | `WM1`–`WM8` + `CLR` | `Shift+F13`–`Shift+F21` | `/wm [@cursor] 1` .. `/wm [@cursor] 8` + `/cwm all` |
+
+> Tip: Use `/wm [@cursor] 1`..`8` on a hidden WoW action bar so tapping any ground marker key on the Keypad drops the pillar **instantly under your mouse cursor** in 0 ms!
 
 ---
 
