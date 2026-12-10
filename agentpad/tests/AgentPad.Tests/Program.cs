@@ -52,6 +52,9 @@ namespace AgentPad.Tests
             Run(nameof(HookBootstrapExtractsSafelyAndConfiguresIdempotently), HookBootstrapExtractsSafelyAndConfiguresIdempotently);
             Run(nameof(RenderingAllocatesZeroLohAndCachesDuplicateFrames), RenderingAllocatesZeroLohAndCachesDuplicateFrames);
             Run(nameof(BridgeDiagnosticsInspectsHooksAndPersistsStatus), BridgeDiagnosticsInspectsHooksAndPersistsStatus);
+            Run(nameof(BridgeDiagnosticsFlagsDegradedFpsAndMissingCodexFlag), BridgeDiagnosticsFlagsDegradedFpsAndMissingCodexFlag);
+            Run(nameof(SlotStoreRespectsCustomDoneTtlAndZeroPid), SlotStoreRespectsCustomDoneTtlAndZeroPid);
+            Run(nameof(LaunchpadEncodesOpenCodeAndSafeWindowsCommand), LaunchpadEncodesOpenCodeAndSafeWindowsCommand);
 
             Console.WriteLine();
             Console.WriteLine($"{_passed} passed, {Failures.Count} failed");
@@ -916,6 +919,73 @@ namespace AgentPad.Tests
             Assert(card.Header == "MX BRIDGE" && card.Badge == "OK" && card.Title == "3/5 Hooks", "card spec");
 
             Directory.Delete(home, true);
+        }
+
+        private static void BridgeDiagnosticsFlagsDegradedFpsAndMissingCodexFlag()
+        {
+            var home = Path.Combine(Path.GetTempPath(), "agentpad-bridge-deg-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(home, ".agentboard", "bin"));
+            Directory.CreateDirectory(Path.Combine(home, ".codex"));
+            var hookFile = OperatingSystem.IsWindows() ? "agent-status.ps1" : "agent-status";
+            File.WriteAllText(Path.Combine(home, ".agentboard", "bin", hookFile), "# ok");
+            // Codex hooks.json exists, but config.toml is missing codex_hooks = true -> must NOT count as wired!
+            File.WriteAllText(Path.Combine(home, ".codex", "hooks.json"), "{\"command\":\"agent-status\"}");
+            File.WriteAllText(Path.Combine(home, ".codex", "config.toml"), "[features]\nother_flag = true\n");
+
+            var summary = new WorkspaceSummary(0, 1, false, 0, false, "billing");
+            var snapNoFlag = BridgeDiagnostics.Inspect(summary, new PadSettings { Fps = 6, Animations = true }, homeDir: home, persist: false);
+            Assert(snapNoFlag.WiredHooks == 0 && snapNoFlag.MissingHooks.Contains("Codex") && !snapNoFlag.IsHealthy, "codex without feature flag must be missing");
+            var degCard = ControlDeck.BridgeStatus(snapNoFlag);
+            Assert(degCard.Badge == "CHK" && !degCard.Lit, "degraded card shows CHK");
+
+            // High FPS (>10) with wired hook must still mark bridge degraded (HID saturation guard).
+            File.WriteAllText(Path.Combine(home, ".codex", "config.toml"), "[features]\ncodex_hooks = true\n");
+            var snapHighFps = BridgeDiagnostics.Inspect(summary, new PadSettings { Fps = 15, Animations = true }, homeDir: home, persist: false);
+            Assert(snapHighFps.WiredHooks == 1 && !snapHighFps.IsHealthy, "fps=15 must flag bridge degraded");
+
+            var nullCard = ControlDeck.BridgeStatus(null);
+            Assert(nullCard.Header == "MX BRIDGE" && nullCard.Badge == "?", "null snapshot renders cleanly");
+
+            Directory.Delete(home, true);
+        }
+
+        private static void SlotStoreRespectsCustomDoneTtlAndZeroPid()
+        {
+            // pid == 0 (e.g., restricted sandbox where CIM/WMI PID lookup failed) must NEVER be evicted as dead.
+            var zeroPid = A("sandbox-agent", AgentState.Running, ts: 1000, pid: 0);
+            var keptZero = SlotStore.Apply(new List<AgentRecord> { zeroPid }, 1010, _ => false, out var expZero);
+            Assert(keptZero.Count == 1 && expZero.Count == 0, "pid=0 slot stays alive even if isAlive returns false");
+
+            // Custom DoneSeconds=180 keeps done session visible at 100s and expires after 180s.
+            var doneRec = A("done-long", AgentState.Done, ts: 1000, since: 1000);
+            var stillThere = SlotStore.Apply(new List<AgentRecord> { doneRec }, 1100, _ => true, out var exp1, doneSeconds: 180);
+            Assert(stillThere.Count == 1 && exp1.Count == 0, "done stays visible within custom 180s TTL");
+            var expired = SlotStore.Apply(new List<AgentRecord> { doneRec }, 1185, _ => true, out var exp2, doneSeconds: 180);
+            Assert(expired.Count == 0 && exp2.SequenceEqual(new[] { "done-long" }), "done expires after custom 180s TTL");
+
+            // Idle expires after 90s; Error expires after 180s.
+            var idleRec = A("idle-old", AgentState.Idle, ts: 1000, since: 1000);
+            var errRec = A("err-old", AgentState.Error, ts: 1000, since: 1000);
+            var after95 = SlotStore.Apply(new List<AgentRecord> { idleRec, errRec }, 1095, _ => true, out var exp3);
+            Assert(after95.Count == 1 && after95[0].Key == "err-old" && exp3.SequenceEqual(new[] { "idle-old" }), "idle expires at 90s while error stays");
+            var after185 = SlotStore.Apply(new List<AgentRecord> { errRec }, 1185, _ => true, out var exp4);
+            Assert(after185.Count == 0 && exp4.SequenceEqual(new[] { "err-old" }), "error expires at 180s");
+        }
+
+        private static void LaunchpadEncodesOpenCodeAndSafeWindowsCommand()
+        {
+            Assert(Launchpad.DefaultIds[4] == "opencode" && !Launchpad.DefaultIds.Contains("gemini"), "OpenCode occupies center Launchpad slot");
+            var oc = Launchpad.GetById("opencode");
+            Assert(oc.Title == "OpenCode" && oc.Icon == "opencode", "OpenCode built-in spec");
+
+            var psCmd = Launchpad.BuildPowerShellCommand(oc, @"C:\Users\hello\my;proj");
+            Assert(psCmd.Contains("Get-Command 'opencode'") && psCmd.Contains("Set-Location -LiteralPath 'C:\\Users\\hello\\my;proj'"), "ps cmd: " + psCmd);
+            var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(psCmd));
+            Assert(!encoded.Contains(';'), "Base64 UTF-16LE encoded command has no semicolons for wt.exe");
+            Assert(System.Text.Encoding.Unicode.GetString(Convert.FromBase64String(encoded)) == psCmd, "encoded command round-trips");
+
+            // Invalid PID focus must never throw.
+            Assert(TerminalFocus.Focus("", -1, "unknown-tool-xyz", "nonexistent-proj") == "", "invalid focus fails safely");
         }
     }
 
