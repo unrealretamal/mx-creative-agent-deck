@@ -7,7 +7,7 @@ local owner = CreateFrame("Frame", "MXCreativeDeckOwner")
 
 local ACTIONS = {
     -- Page 1: Personaje & UI (WoW requires alphabetical modifier order: ALT-CTRL-SHIFT-)
-    { key = "ALT-CTRL-SHIFT-1",   name = "MXDeckMount",      label = "Montura",        macro = "/dismount [mounted]\n/run if not IsMounted() and not InCombatLockdown() then C_MountJournal.SummonByID(0) end" },
+    { key = "ALT-CTRL-SHIFT-1",   name = "MXDeckMount",      label = "Montura",        macro = "/dismount [mounted]\n/run if not IsMounted() and not InCombatLockdown() and C_MountJournal and C_MountJournal.SummonByID then C_MountJournal.SummonByID(0) end" },
     { key = "ALT-CTRL-SHIFT-2",   name = "MXDeckHearth",     label = "Piedra Hogar",   macro = "/use item:6948" },
 
     -- Page 2: Raid & M+
@@ -19,7 +19,7 @@ local ACTIONS = {
     { key = "ALT-CTRL-SHIFT-8",   name = "MXDeckMoon",       label = "Obj Luna",       macro = "/tm 5" },
     { key = "ALT-CTRL-SHIFT-9",   name = "MXDeckClearTM",    label = "Sin Marca",      macro = "/tm 0" },
     { key = "ALT-CTRL-SHIFT-0",   name = "MXDeckLust",       label = "Hero / BL",      macro = "/cast Bloodlust\n/cast Heroism\n/cast Time Warp\n/cast Fury of the Aspects\n/cast Primal Rage\n/use Thunderous Drums\n/use Timeless Drums" },
-    { key = "ALT-CTRL-SHIFT-F11", name = "MXDeckPotion",     label = "Pocion / HS",    macro = "/use item:224464\n/use item:5512\n/use item:211880\n/use item:211879\n/use item:211878" },
+    { key = "ALT-CTRL-SHIFT-F11", name = "MXDeckPotion",     label = "Pocion / HS",    macro = "/use item:224464\n/use item:5512\n/use item:211880\n/use item:211879\n/use item:211878\n/use item:13446" },
 
     -- Page 3: Suelo (World Markers 1-8 + Clear)
     { key = "ALT-CTRL-SHIFT-F1",  name = "MXDeckWM1",        label = "WM1 Azul",       macro = "/wm 1" },
