@@ -191,7 +191,15 @@ namespace AgentPad.Core
             try
             {
                 using var p = Process.GetProcessById(pid);
-                return !p.HasExited;
+                try
+                {
+                    return !p.HasExited;
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    // Process exists (GetProcessById succeeded) but is elevated or packaged (e.g. UWP/Codex).
+                    return true;
+                }
             }
             catch (Exception)
             {

@@ -1111,7 +1111,7 @@ $AppSpecs = @(
         processName = 'Cursor'
         accent = '#38BDF8'
         fullLogo = $HP.Cursor
-        extraPlugins = @('DefaultWin', 'Cursor')
+        extraPlugins = @('DefaultWin', 'Cursor', 'AgentPad')
         pages = @(
             @{
                 name = 'Core'
@@ -1124,7 +1124,7 @@ $AppSpecs = @(
                     @{ name = 'Next Tab';    label = "Next Tab";    symbol = 'next';       accent = '#94A3B8'; type = 'key';    key = $K.CtrlPgDn }
                     $HomeAction
                     @{ name = 'Review Code'; label = "Review";      symbol = 'check';      accent = '#34D399'; type = 'prompt'; text = $P.Review }
-                    @{ name = 'Fix Bug';     label = "Fix Bug";     symbol = 'bug';        accent = '#F87171'; type = 'prompt'; text = $P.FixBug }
+                    @{ name = 'AgentPad';    nativeRef = $AGENTPAD_WORKSPACE }
                 )
             },
             @{
@@ -1177,7 +1177,7 @@ $AppSpecs = @(
         processName = 'Antigravity'
         accent = '#818CF8'
         ictIcon = $ICT.Antigravity
-        extraPlugins = @('DefaultWin')
+        extraPlugins = @('DefaultWin', 'AgentPad')
         pages = @(
             @{
                 name = 'Core'
@@ -1190,7 +1190,7 @@ $AppSpecs = @(
                     @{ name = 'Next Tab';    label = 'Next Tab';    symbol = 'next';       accent = '#94A3B8'; type = 'key';    key = $K.CtrlPgDn }
                     $HomeAction
                     @{ name = 'Review Code'; label = 'Review';      symbol = 'check';      accent = '#34D399'; type = 'prompt'; text = $P.Review }
-                    @{ name = 'Fix Bug';     label = 'Fix Bug';     symbol = 'bug';        accent = '#F87171'; type = 'prompt'; text = $P.FixBug }
+                    @{ name = 'AgentPad';    nativeRef = $AGENTPAD_WORKSPACE }
                 )
             },
             @{
@@ -1219,6 +1219,20 @@ $AppSpecs = @(
                     $HomeAction
                     @{ name = 'Find Files';  label = 'Find Files';  symbol = 'search';     accent = '#94A3B8'; type = 'key';    key = $K.CtrlShiftF }
                     @{ name = 'Sidebar';     label = 'Sidebar';     symbol = 'sidebar';    accent = '#818CF8'; type = 'key';    key = $K.CtrlB }
+                )
+            },
+            @{
+                name = 'Monitor Live'
+                keys = @(
+                    @{ name = 'Agent 1'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___1' }
+                    @{ name = 'Agent 2'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___2' }
+                    @{ name = 'Agent 3'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___3' }
+                    @{ name = 'Agent 4'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___4' }
+                    @{ name = 'Agent 5'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___5' }
+                    @{ name = 'Agent 6'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___6' }
+                    @{ name = 'Agent 7'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___7' }
+                    @{ name = 'Agent 8'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___8' }
+                    @{ name = 'Agent 9'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___9' }
                 )
             }
         )

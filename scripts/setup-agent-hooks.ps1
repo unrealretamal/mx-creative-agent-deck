@@ -69,9 +69,9 @@ if (Test-Path $CursorDir) {
     if (Get-Command node -ErrorAction SilentlyContinue) {
         $nodeScript = @'
 const fs = require("fs");
-const file = process.argv[1];
-const cmdBase = process.argv[2];
-const map = JSON.parse(process.argv[3]);
+const file = process.env.AP_CURSOR_HOOKS;
+const cmdBase = process.env.AP_CURSOR_CMD;
+const map = JSON.parse(process.env.AP_CURSOR_MAP);
 let doc = { version: 1, hooks: {} };
 if (fs.existsSync(file)) {
   const raw = fs.readFileSync(file, "utf8");
@@ -91,9 +91,13 @@ fs.writeFileSync(file, JSON.stringify(doc, null, 2) + "\n", "utf8");
         $tmpJs = Join-Path $env:TEMP "wire-cursor-hooks-$([Guid]::NewGuid().ToString('N')).js"
         [System.IO.File]::WriteAllText($tmpJs, $nodeScript, [System.Text.UTF8Encoding]::new($false))
         try {
-            & node $tmpJs $CursorHooksPath $hookCmdBase ($eventMap | ConvertTo-Json -Compress)
+            $env:AP_CURSOR_HOOKS = $CursorHooksPath
+            $env:AP_CURSOR_CMD   = $hookCmdBase
+            $env:AP_CURSOR_MAP   = ($eventMap | ConvertTo-Json -Compress)
+            & node $tmpJs
             Write-Host "  updated    $CursorHooksPath (preserved existing hooks)"
         } finally {
+            Remove-Item Env:AP_CURSOR_HOOKS, Env:AP_CURSOR_CMD, Env:AP_CURSOR_MAP -ErrorAction SilentlyContinue
             Remove-Item -Force -ErrorAction SilentlyContinue $tmpJs
         }
     } else {
@@ -109,6 +113,24 @@ if (Test-Path $SrcPlugin) {
     New-Item -ItemType Directory -Force -Path $OpenCodePluginsDir | Out-Null
     Copy-Item -Force $SrcPlugin (Join-Path $OpenCodePluginsDir 'agentpad.js')
     Write-Host "  installed  $(Join-Path $OpenCodePluginsDir 'agentpad.js')"
+}
+
+Write-Host "==> 3b. Enabling Codex CLI hooks feature flag (~/.codex/config.toml)"
+$CodexConfig = Join-Path $HomeDir '.codex\config.toml'
+if (Test-Path $CodexConfig) {
+    $toml = Get-Content -Raw $CodexConfig
+    if ($toml -notmatch 'codex_hooks\s*=') {
+        Copy-Item -Force $CodexConfig "$CodexConfig.agentpad.bak"
+        if ($toml -match '(?m)^\[features\]\s*$') {
+            $toml = $toml -replace '(?m)^(\[features\]\s*)$', "`$1`ncodex_hooks = true"
+        } else {
+            $toml = $toml.TrimEnd() + "`n`n[features]`ncodex_hooks = true`n"
+        }
+        [System.IO.File]::WriteAllText($CodexConfig, $toml, [System.Text.UTF8Encoding]::new($false))
+        Write-Host "  enabled    codex_hooks = true in $CodexConfig"
+    } else {
+        Write-Host "  ok         codex_hooks already configured in $CodexConfig"
+    }
 }
 
 if (-not $SkipMcp -and (Test-Path $AgentPadPs1) -and (Get-Command node -ErrorAction SilentlyContinue)) {
