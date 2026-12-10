@@ -47,7 +47,7 @@ foreach ($appDir in $StagedApps) {
         $targetGuid = Split-Path -Leaf $dstProf
         $srcGuid = Split-Path -Leaf $srcProf
         New-Item -ItemType Directory -Force -Path $dstProf, (Join-Path $dstProf 'ActionIcons'), (Join-Path $dstProf 'ActionImages'), (Join-Path $dstProf 'metadata') | Out-Null
-        $profRaw = Get-Content -Raw (Join-Path $srcProf 'ProfileInfo.json')
+        $profRaw = [System.IO.File]::ReadAllText((Join-Path $srcProf 'ProfileInfo.json'), [System.Text.Encoding]::UTF8)
         if ($targetGuid -ne $srcGuid) {
             $profRaw = $profRaw.Replace($srcGuid, $targetGuid)
         }

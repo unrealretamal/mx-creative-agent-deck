@@ -1,4 +1,4 @@
-﻿# Portable Generator (v4) for Logitech MX Creative Keypad (Loupedeck70) on Windows:
+# Portable Generator (v4) for Logitech MX Creative Keypad (Loupedeck70) on Windows:
 # - Real high-res logos everywhere (auto-fetched web logos + EXE icons + optional custom icon overrides)
 # - Rich full-color WoW RPG & Raid Marker emblems (authentic Skull, Red Cross, Ready Check, Pull 10s, etc.)
 # - Fixed WoW Raid slash commands (useClipboard=false + Windows hardware scan codes + chat timing)
@@ -12,6 +12,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$SEP = '#' + [char]0x00A4 + '%&+?'
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -803,7 +804,7 @@ function New-SendTextAction([string]$id, [string]$text, [bool]$useClipboard = $t
 }
 
 # Hardware-scancode Return key (exact string from Diego's Windows Logi Options+)
-$ReturnHw = 'Return___403249161___Return___win-13#¤%&+?0#¤%&+?403249161#¤%&+?28'
+$ReturnHw = "Return___403249161___Return___win-13${SEP}0${SEP}403249161${SEP}28"
 
 function New-MacroSpec([string]$seedKey, [hashtable]$def) {
     $macroId = New-DeterministicGuid $seedKey
@@ -867,7 +868,7 @@ function New-MacroSpec([string]$seedKey, [hashtable]$def) {
         'paste_enter' {
             $v = New-DeterministicGuid "$seedKey-v"
             $r = New-DeterministicGuid "$seedKey-r"
-            [void]$editorCmds.Add((New-KeyAction $v 'ControlOrCommand+KeyV___403249161___Ctrl+V___win-86#¤%&+?128#¤%&+?403249161#¤%&+?47'))
+            [void]$editorCmds.Add((New-KeyAction $v "ControlOrCommand+KeyV___403249161___Ctrl+V___win-86${SEP}128${SEP}403249161${SEP}47"))
             [void]$editorCmds.Add((New-KeyAction $r $ReturnHw))
             [void]$steps.Add($v)
             [void]$steps.Add('$@Generic___@Sleep___120')
@@ -994,7 +995,7 @@ $CURSOR_AGENTS      = '$Cursor___#DynamicFolder___DynamicFolder#Loupedeck.Cursor
 
 # Keyboard shortcuts (including Windows hardware scan codes for WoW DirectX/RawInput!)
 $K = @{
-    WinH        = 'Windows+KeyH___67699721___Win+H___win-72#¤%&+?8#¤%&+?67699721#¤%&+?35'
+    WinH        = "Windows+KeyH___67699721___Win+H___win-72${SEP}8${SEP}67699721${SEP}35"
     CtrlL       = 'ControlOrCommand+KeyL___67699721___Ctrl+L___'
     CtrlI       = 'ControlOrCommand+KeyI___67699721___Ctrl+I___'
     CtrlP       = 'ControlOrCommand+KeyP___67699721___Ctrl+P___'
@@ -1007,8 +1008,8 @@ $K = @{
     CtrlShiftTab= 'ControlOrCommand+Shift+Tab___67699721___Ctrl+Shift+Tab___'
     CtrlShiftT  = 'ControlOrCommand+Shift+KeyT___67699721___Ctrl+Shift+T___'
     AltShiftD   = 'AltOrOption+Shift+KeyD___67699721___Alt+Shift+D___'
-    CtrlC       = 'ControlOrCommand+KeyC___403249161___Ctrl+C___win-67#¤%&+?128#¤%&+?403249161#¤%&+?46'
-    CtrlV       = 'ControlOrCommand+KeyV___403249161___Ctrl+V___win-86#¤%&+?128#¤%&+?403249161#¤%&+?47'
+    CtrlC       = "ControlOrCommand+KeyC___403249161___Ctrl+C___win-67${SEP}128${SEP}403249161${SEP}46"
+    CtrlV       = "ControlOrCommand+KeyV___403249161___Ctrl+V___win-86${SEP}128${SEP}403249161${SEP}47"
     CtrlA       = 'ControlOrCommand+KeyA___67699721___Ctrl+A___'
     CtrlB       = 'ControlOrCommand+KeyB___67699721___Ctrl+B___'
     CtrlK       = 'ControlOrCommand+KeyK___67699721___Ctrl+K___'
@@ -1021,44 +1022,44 @@ $K = @{
     Ctrl0       = 'ControlOrCommand+Digit0___67699721___Ctrl+0___'
     CtrlEqual   = 'ControlOrCommand+Equal___67699721___Ctrl+=___'
     CtrlMinus   = 'ControlOrCommand+Minus___67699721___Ctrl+-___'
-    KeyV        = 'KeyV___403249161___V___win-86#¤%&+?0#¤%&+?403249161#¤%&+?47'
-    KeyF        = 'KeyF___403249161___F___win-70#¤%&+?0#¤%&+?403249161#¤%&+?33'
-    KeyT        = 'KeyT___403249161___T___win-84#¤%&+?0#¤%&+?403249161#¤%&+?20'
-    KeyR        = 'KeyR___403249161___R___win-82#¤%&+?0#¤%&+?403249161#¤%&+?19'
-    KeyO        = 'KeyO___403249161___O___win-79#¤%&+?0#¤%&+?403249161#¤%&+?24'
-    KeyL        = 'KeyL___403249161___L___win-76#¤%&+?0#¤%&+?403249161#¤%&+?38'
-    KeyH        = 'KeyH___403249161___H___win-72#¤%&+?0#¤%&+?403249161#¤%&+?35'
+    KeyV        = "KeyV___403249161___V___win-86${SEP}0${SEP}403249161${SEP}47"
+    KeyF        = "KeyF___403249161___F___win-70${SEP}0${SEP}403249161${SEP}33"
+    KeyT        = "KeyT___403249161___T___win-84${SEP}0${SEP}403249161${SEP}20"
+    KeyR        = "KeyR___403249161___R___win-82${SEP}0${SEP}403249161${SEP}19"
+    KeyO        = "KeyO___403249161___O___win-79${SEP}0${SEP}403249161${SEP}24"
+    KeyL        = "KeyL___403249161___L___win-76${SEP}0${SEP}403249161${SEP}38"
+    KeyH        = "KeyH___403249161___H___win-72${SEP}0${SEP}403249161${SEP}35"
     # WoW keys with exact hardware scan codes
-    WoW_M       = 'KeyM___403249161___M___win-77#¤%&+?0#¤%&+?403249161#¤%&+?50'
-    WoW_B       = 'KeyB___403249161___B___win-66#¤%&+?0#¤%&+?403249161#¤%&+?48'
-    WoW_C       = 'KeyC___403249161___C___win-67#¤%&+?0#¤%&+?403249161#¤%&+?46'
-    WoW_N       = 'KeyN___403249161___N___win-78#¤%&+?0#¤%&+?403249161#¤%&+?49'
-    WoW_P       = 'KeyP___403249161___P___win-80#¤%&+?0#¤%&+?403249161#¤%&+?25'
-    WoW_I       = 'KeyI___403249161___I___win-73#¤%&+?0#¤%&+?403249161#¤%&+?23'
-    WoW_ShiftJ  = 'Shift+KeyJ___403249161___Shift+J___win-74#¤%&+?2#¤%&+?403249161#¤%&+?36'
-    WoW_NumLock = 'NumLock___403249161___NumLock___win-144#¤%&+?0#¤%&+?403249161#¤%&+?69'
-    WoW_PrtScr  = 'PrintScreen___403249161___PrintScreen___win-44#¤%&+?0#¤%&+?403249161#¤%&+?55'
+    WoW_M       = "KeyM___403249161___M___win-77${SEP}0${SEP}403249161${SEP}50"
+    WoW_B       = "KeyB___403249161___B___win-66${SEP}0${SEP}403249161${SEP}48"
+    WoW_C       = "KeyC___403249161___C___win-67${SEP}0${SEP}403249161${SEP}46"
+    WoW_N       = "KeyN___403249161___N___win-78${SEP}0${SEP}403249161${SEP}49"
+    WoW_P       = "KeyP___403249161___P___win-80${SEP}0${SEP}403249161${SEP}25"
+    WoW_I       = "KeyI___403249161___I___win-73${SEP}0${SEP}403249161${SEP}23"
+    WoW_ShiftJ  = "Shift+KeyJ___403249161___Shift+J___win-74${SEP}2${SEP}403249161${SEP}36"
+    WoW_NumLock = "NumLock___403249161___NumLock___win-144${SEP}0${SEP}403249161${SEP}69"
+    WoW_PrtScr  = "PrintScreen___403249161___PrintScreen___win-44${SEP}0${SEP}403249161${SEP}55"
     # Isolated F13-F24 & Shift+F13-F21 keys for World of Warcraft (ZERO conflict with spells/WASD/chat!)
-    F13         = 'F13___403249161___F13___win-124#¤%&+?0#¤%&+?403249161#¤%&+?100'
-    F14         = 'F14___403249161___F14___win-125#¤%&+?0#¤%&+?403249161#¤%&+?101'
-    F15         = 'F15___403249161___F15___win-126#¤%&+?0#¤%&+?403249161#¤%&+?102'
-    F16         = 'F16___403249161___F16___win-127#¤%&+?0#¤%&+?403249161#¤%&+?103'
-    F17         = 'F17___403249161___F17___win-128#¤%&+?0#¤%&+?403249161#¤%&+?104'
-    F18         = 'F18___403249161___F18___win-129#¤%&+?0#¤%&+?403249161#¤%&+?105'
-    F19         = 'F19___403249161___F19___win-130#¤%&+?0#¤%&+?403249161#¤%&+?106'
-    F20         = 'F20___403249161___F20___win-131#¤%&+?0#¤%&+?403249161#¤%&+?107'
-    F22         = 'F22___403249161___F22___win-133#¤%&+?0#¤%&+?403249161#¤%&+?109'
-    F23         = 'F23___403249161___F23___win-134#¤%&+?0#¤%&+?403249161#¤%&+?110'
-    F24         = 'F24___403249161___F24___win-135#¤%&+?0#¤%&+?403249161#¤%&+?111'
-    ShiftF13    = 'Shift+F13___403249161___Shift+F13___win-124#¤%&+?2#¤%&+?403249161#¤%&+?100'
-    ShiftF14    = 'Shift+F14___403249161___Shift+F14___win-125#¤%&+?2#¤%&+?403249161#¤%&+?101'
-    ShiftF15    = 'Shift+F15___403249161___Shift+F15___win-126#¤%&+?2#¤%&+?403249161#¤%&+?102'
-    ShiftF16    = 'Shift+F16___403249161___Shift+F16___win-127#¤%&+?2#¤%&+?403249161#¤%&+?103'
-    ShiftF17    = 'Shift+F17___403249161___Shift+F17___win-128#¤%&+?2#¤%&+?403249161#¤%&+?104'
-    ShiftF18    = 'Shift+F18___403249161___Shift+F18___win-129#¤%&+?2#¤%&+?403249161#¤%&+?105'
-    ShiftF19    = 'Shift+F19___403249161___Shift+F19___win-130#¤%&+?2#¤%&+?403249161#¤%&+?106'
-    ShiftF20    = 'Shift+F20___403249161___Shift+F20___win-131#¤%&+?2#¤%&+?403249161#¤%&+?107'
-    ShiftF21    = 'Shift+F21___403249161___Shift+F21___win-132#¤%&+?2#¤%&+?403249161#¤%&+?108'
+    F13         = "F13___403249161___F13___win-124${SEP}0${SEP}403249161${SEP}100"
+    F14         = "F14___403249161___F14___win-125${SEP}0${SEP}403249161${SEP}101"
+    F15         = "F15___403249161___F15___win-126${SEP}0${SEP}403249161${SEP}102"
+    F16         = "F16___403249161___F16___win-127${SEP}0${SEP}403249161${SEP}103"
+    F17         = "F17___403249161___F17___win-128${SEP}0${SEP}403249161${SEP}104"
+    F18         = "F18___403249161___F18___win-129${SEP}0${SEP}403249161${SEP}105"
+    F19         = "F19___403249161___F19___win-130${SEP}0${SEP}403249161${SEP}106"
+    F20         = "F20___403249161___F20___win-131${SEP}0${SEP}403249161${SEP}107"
+    F22         = "F22___403249161___F22___win-133${SEP}0${SEP}403249161${SEP}109"
+    F23         = "F23___403249161___F23___win-134${SEP}0${SEP}403249161${SEP}110"
+    F24         = "F24___403249161___F24___win-135${SEP}0${SEP}403249161${SEP}111"
+    ShiftF13    = "Shift+F13___403249161___Shift+F13___win-124${SEP}2${SEP}403249161${SEP}100"
+    ShiftF14    = "Shift+F14___403249161___Shift+F14___win-125${SEP}2${SEP}403249161${SEP}101"
+    ShiftF15    = "Shift+F15___403249161___Shift+F15___win-126${SEP}2${SEP}403249161${SEP}102"
+    ShiftF16    = "Shift+F16___403249161___Shift+F16___win-127${SEP}2${SEP}403249161${SEP}103"
+    ShiftF17    = "Shift+F17___403249161___Shift+F17___win-128${SEP}2${SEP}403249161${SEP}104"
+    ShiftF18    = "Shift+F18___403249161___Shift+F18___win-129${SEP}2${SEP}403249161${SEP}105"
+    ShiftF19    = "Shift+F19___403249161___Shift+F19___win-130${SEP}2${SEP}403249161${SEP}106"
+    ShiftF20    = "Shift+F20___403249161___Shift+F20___win-131${SEP}2${SEP}403249161${SEP}107"
+    ShiftF21    = "Shift+F21___403249161___Shift+F21___win-132${SEP}2${SEP}403249161${SEP}108"
     Shift1      = 'Shift+Digit1___67699721___Shift+1___'
     ShiftP      = 'Shift+KeyP___67699721___Shift+P___'
     AltZ        = 'AltOrOption+KeyZ___67699721___Alt+Z___'
@@ -1780,7 +1781,7 @@ $DefPageSpecs = @(
             @{ name = 'Play Pause';   nativeRef = '$DefaultWin___MediaPlayPause' }
             @{ name = 'Next Track';   nativeRef = '$DefaultWin___MediaNextTrack' }
             @{ name = 'Mute Vol';     nativeRef = '$DefaultWin___ResetVolume' }
-            @{ name = 'Volume';       nativeRef = '$@Generic___@AdjustmentAsCommand___$DefaultWin#¤%&+?Volume' }
+            @{ name = 'Volume';       nativeRef = "`$@Generic___`@AdjustmentAsCommand___`$DefaultWin${SEP}Volume" }
             @{ name = 'Emoji';        nativeRef = '$DefaultWin___WindowsEmoji' }
             @{ name = 'Logi Options+';label = ''; ictIcon = $LogiOptionsIct; exeIcon = $LogiOptionsExe; accent = '#F387A1'; bg = '#111113'; type = 'app'; exe = $LogiOptionsExe; workDir = 'C:\Program Files\LogiOptionsPlus' }
             @{ name = 'Screenshot';   nativeRef = '$DefaultWin___WindowsScreenshot' }
