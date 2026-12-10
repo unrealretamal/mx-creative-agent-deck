@@ -13,7 +13,7 @@
 Most community MX Creative Console setups are macOS-only (AppleScript + Swift). This project brings a **100% native Windows** workflow engine to **Logi Options+ (`Loupedeck70`)** that:
 
 - **Fetches official high-resolution logos** + extracts native `.exe` icons + renders crisp GDI+ full-color emblems (no generic monochrome wireframes).
-- **Auto-switches profiles per active window** across **Cursor**, **Antigravity**, **Windows Terminal**, **PowerShell**, **Grok Bot**, **Granola**, **Pencil**, and **World of Warcraft**.
+- **Auto-switches profiles per active window** across **Cursor**, **Antigravity**, **Windows Terminal**, **PowerShell**, **Discord**, **Grok Bot**, **Granola**, **Pencil**, and **World of Warcraft**.
 - **Monitors ALL your live AI coding agents in one place** via [AgentPad](https://github.com/rickcrawford/agentpad) — adding native live hooks for **Cursor** (`~/.cursor/hooks.json`, preserving Logitech's official Cursor hooks) and **OpenCode** (`~/.config/opencode/plugins/agentpad.js`) alongside **Claude Code**, **Codex CLI**, and **Antigravity CLI (`agy`)**.
 - **Fixes World of Warcraft Raid & M+ macros on Windows** — eliminates the `Ctrl+V` clipboard conflict (which toggles WoW Nameplates) and injects explicit Windows **hardware scan codes** for DirectX/RawInput reliability. 100% Blizzard-safe (1 press = 1 native UI/chat action, zero combat automation).
 - **Always backs up first** — every install creates a timestamped backup of `Loupedeck70` + portable `.lp5` profile exports in `Downloads\MXCreativeAgentDeck\`.
@@ -32,6 +32,11 @@ Most community MX Creative Console setups are macOS-only (AppleScript + Swift). 
     <td align="center"><img src="assets/previews/wow-ui.png" width="240" /><br/><b>WoW — Page 1</b><br/>UI Shortcuts (Scan Codes)</td>
     <td align="center"><img src="assets/previews/wow-raid.png" width="240" /><br/><b>WoW — Page 2</b><br/>Raid & M+ (No Ctrl+V)</td>
     <td align="center"><img src="assets/previews/wow-tools.png" width="240" /><br/><b>WoW — Page 3</b><br/>Web Tools, CurseForge & NVIDIA Clip</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/previews/wow-discord.png" width="240" /><br/><b>WoW — Page 4</b><br/>Discord Call & Soundboard In-Game</td>
+    <td align="center"><img src="assets/previews/discord-call.png" width="240" /><br/><b>Discord — Page 1</b><br/>Voice Call, Soundboard & Quick Switch</td>
+    <td align="center"><img src="assets/previews/discord-soundboard.png" width="240" /><br/><b>Discord — Page 2</b><br/>Dedicated Soundboard Slots</td>
   </tr>
   <tr>
     <td align="center"><img src="assets/previews/cursor-git.png" width="240" /><br/><b>Cursor — Page 3</b><br/>Git & PR Prompt Macros</td>
@@ -111,6 +116,21 @@ Default `SendText` macros in Logi Options+ fail in World of Warcraft for three r
 3. **Chat frame open delay** — sending characters immediately after `Return` drops the leading `/` unless a ~`200ms` pause is inserted.
 
 Every WoW slash macro in this deck uses `Return` (scan code `28`) → `Sleep 200ms` → `SendText` (`useClipboard: "false"`) → `Sleep 150ms` → `Return` (scan code `28`), and every UI shortcut includes its exact Windows hardware scan code.
+
+---
+
+## Discord & Soundboard Keybinds (In-Game & Call)
+
+- **Work out of the box inside Discord:** Mute (`Ctrl+Shift+M`), Deafen (`Ctrl+Shift+D`), Open Soundboard (`Ctrl+Shift+B`), Quick Switch (`Ctrl+K`), Prev/Next Channel (`Alt+Up/Down`).
+- **Work while inside WoW (Page 4 — `Discord & Sound`):**
+  - Open Discord Soundboard Overlay (`Ctrl+``)
+  - WoW Yell macro (`/y Hasta luego, Maricarmen!`)
+  - Jump to Discord (`Discord.exe`)
+  - For background call controls while WoW is focused, bind these 3 conflict-free global shortcuts once in **Discord → Settings → Keybinds**:
+    - `Toggle Mute` → `Ctrl+Alt+F10`
+    - `Toggle Deafen` → `Ctrl+Alt+F11`
+    - `Disconnect` → `Ctrl+Alt+F12`
+  - Individual soundboard slots (`Maricarmen! SFX` + `Sound 2..6`) send `Ctrl+Alt+F1` through `Ctrl+Alt+F6` — ready to map 1-tap in **Soundpad** (Steam) or **Voicemod** (since Discord does not natively allow per-sound global hotkeys).
 
 ---
 

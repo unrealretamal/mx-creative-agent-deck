@@ -395,6 +395,57 @@ function Draw-RichEmblem {
                 $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(36,18)),(New-Object System.Drawing.PointF(36,46)),(New-Object System.Drawing.PointF(43,39)),(New-Object System.Drawing.PointF(50,47)),(New-Object System.Drawing.PointF(54,43)),(New-Object System.Drawing.PointF(47,36)),(New-Object System.Drawing.PointF(56,36)))
                 $g.FillPolygon($brushC, $pts); $g.DrawPolygon($penW, $pts)
             }
+            'deafen' {
+                $g.FillEllipse($glow, 22, 10, 46, 46)
+                $g.DrawArc($penW, 30, 18, 30, 28, 180, 180)
+                $g.FillRectangle($brushC, 27, 30, 8, 15)
+                $g.FillRectangle($brushC, 55, 30, 8, 15)
+                $slashPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 239, 68, 68), 3.8)
+                $slashPen.StartCap = 'Round'; $slashPen.EndCap = 'Round'
+                $g.DrawLine($slashPen, 26, 46, 64, 18)
+                $slashPen.Dispose()
+            }
+            'hangup' {
+                $g.FillEllipse($glow, 22, 10, 46, 46)
+                $redB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 239, 68, 68))
+                $g.FillEllipse($redB, 25, 13, 40, 40)
+                $phonePen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 4.5)
+                $phonePen.StartCap = 'Round'; $phonePen.EndCap = 'Round'
+                $g.DrawArc($phonePen, 31, 28, 28, 16, 200, 140)
+                $g.FillRectangle($brushW, 30, 34, 7, 6)
+                $g.FillRectangle($brushW, 53, 34, 7, 6)
+                $redB.Dispose(); $phonePen.Dispose()
+            }
+            'soundboard' {
+                $g.FillEllipse($glow, 22, 10, 46, 46)
+                $b1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 88, 101, 242))
+                $b2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 56, 189, 248))
+                $b3 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 244, 114, 182))
+                $g.FillRectangle($b1, 28, 30, 7, 17)
+                $g.FillRectangle($b2, 38, 18, 7, 29)
+                $g.FillRectangle($b3, 48, 24, 7, 23)
+                $g.FillRectangle($brushW, 58, 33, 6, 14)
+                $b1.Dispose(); $b2.Dispose(); $b3.Dispose()
+            }
+            'maricarmen' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # Megaphone body
+                $cone = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF(26, 32)),
+                    (New-Object System.Drawing.PointF(48, 19)),
+                    (New-Object System.Drawing.PointF(48, 45)),
+                    (New-Object System.Drawing.PointF(26, 38))
+                )
+                $g.FillPolygon($brushC, $cone)
+                $g.DrawPolygon($penW, $cone)
+                $g.FillRectangle($brushW, 29, 38, 6, 10)
+                # Vibrant sound waves
+                $wavePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 251, 191, 36), 3.0)
+                $wavePen.StartCap = 'Round'; $wavePen.EndCap = 'Round'
+                $g.DrawArc($wavePen, 47, 23, 12, 18, -55, 110)
+                $g.DrawArc($wavePen, 51, 18, 16, 28, -55, 110)
+                $wavePen.Dispose()
+            }
             default {
                 $g.FillEllipse($glow, 23, 11, 44, 44)
                 $g.FillEllipse($brushC, 29, 17, 32, 32)
@@ -501,6 +552,19 @@ function New-KeyIconPng {
         $g.DrawPath($borderPen, $tilePath)
 
         Draw-RichEmblem -g $g -Symbol $Symbol -Color $accentColor
+
+        if ($Badge) {
+            $bw = [Math]::Max(26, ($Badge.Length * 7) + 12)
+            $bx = 85 - $bw
+            $bp = New-RoundedRectPath $bx 5 $bw 18 6
+            $bb = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 245))
+            $g.FillPath($bb, $bp)
+            $bf = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+            $bt = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 12, 16))
+            $bsf = New-Object System.Drawing.StringFormat; $bsf.Alignment='Center'; $bsf.LineAlignment='Center'
+            $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 5, $bw, 18)), $bsf)
+            $bp.Dispose(); $bb.Dispose(); $bf.Dispose(); $bt.Dispose(); $bsf.Dispose()
+        }
 
         if ($Label) {
             $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
@@ -714,6 +778,7 @@ $WL = @{
     Grok         = (Join-Path $WebLogosDir 'grok.png')
     GitHub       = (Join-Path $WebLogosDir 'github.png')
     BattleNet    = (Join-Path $WebLogosDir 'battlenet.png')
+    Discord      = (Join-Path $WebLogosDir 'discord.png')
     CurseForge   = (Join-Path $WebLogosDir 'curseforge.png')
     Wowhead      = (Join-Path $WebLogosDir 'wowhead.png')
     RaiderIO     = (Join-Path $WebLogosDir 'raiderio.png')
@@ -759,6 +824,7 @@ $EXE = @{
     Obsidian    = (Join-Path $LocalApp 'Programs\Obsidian\Obsidian.exe')
     CurseForge  = (Join-Path $LocalApp 'Programs\CurseForge Windows\CurseForge.exe')
     WT          = (Join-Path $LocalApp 'Microsoft\WindowsApps\wt.exe')
+    Discord     = (Join-Path $LocalApp 'Discord\Update.exe')
     BattleNet   = (Join-Path $PF86 'Battle.net\Battle.net Launcher.exe')
     WoW         = (Join-Path $PF86 'World of Warcraft\World of Warcraft Launcher.exe')
     Overwatch   = (Join-Path $PF86 'Overwatch\Overwatch Launcher.exe')
@@ -820,6 +886,22 @@ $K = @{
     ShiftP      = 'Shift+KeyP___67699721___Shift+P___'
     AltZ        = 'AltOrOption+KeyZ___67699721___Alt+Z___'
     AltF10      = 'AltOrOption+F10___67699721___Alt+F10___'
+    # Discord & Soundboard shortcuts
+    CtrlShiftM  = 'ControlOrCommand+Shift+KeyM___67699721___Ctrl+Shift+M___'
+    CtrlShiftD  = 'ControlOrCommand+Shift+KeyD___67699721___Ctrl+Shift+D___'
+    CtrlShiftB  = 'ControlOrCommand+Shift+KeyB___67699721___Ctrl+Shift+B___'
+    CtrlGrave   = 'ControlOrCommand+Backquote___67699721___Ctrl+`___'
+    AltUp       = 'AltOrOption+ArrowUp___67699721___Alt+Up___'
+    AltDown     = 'AltOrOption+ArrowDown___67699721___Alt+Down___'
+    CtrlAltF1   = 'ControlOrCommand+AltOrOption+F1___67699721___Ctrl+Alt+F1___'
+    CtrlAltF2   = 'ControlOrCommand+AltOrOption+F2___67699721___Ctrl+Alt+F2___'
+    CtrlAltF3   = 'ControlOrCommand+AltOrOption+F3___67699721___Ctrl+Alt+F3___'
+    CtrlAltF4   = 'ControlOrCommand+AltOrOption+F4___67699721___Ctrl+Alt+F4___'
+    CtrlAltF5   = 'ControlOrCommand+AltOrOption+F5___67699721___Ctrl+Alt+F5___'
+    CtrlAltF6   = 'ControlOrCommand+AltOrOption+F6___67699721___Ctrl+Alt+F6___'
+    CtrlAltF10  = 'ControlOrCommand+AltOrOption+F10___67699721___Ctrl+Alt+F10___'
+    CtrlAltF11  = 'ControlOrCommand+AltOrOption+F11___67699721___Ctrl+Alt+F11___'
+    CtrlAltF12  = 'ControlOrCommand+AltOrOption+F12___67699721___Ctrl+Alt+F12___'
 }
 
 $P = @{
@@ -1217,6 +1299,58 @@ $AppSpecs = @(
                     @{ name = 'Mute Vol';     nativeRef = '$DefaultWin___ResetVolume' }
                     @{ name = 'Clip NVIDIA';  label = '';           logoPng  = $WL.Nvidia;       accent = '#22C55E'; bg = '#0E1912'; badge = 'CLIP'; type = 'key'; key = $K.AltF10 }
                 )
+            },
+            @{
+                name = 'Discord & Sound'
+                keys = @(
+                    @{ name = 'Discord Mute';      label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#121426'; type = 'key';       key = $K.CtrlAltF10 }
+                    @{ name = 'Discord Deafen';    label = 'Deafen';      symbol = 'deafen';     accent = '#F59E0B'; bg = '#1A150D'; type = 'key';       key = $K.CtrlAltF11 }
+                    @{ name = 'Discord Hangup';    label = 'Colgar';      symbol = 'hangup';     accent = '#EF4444'; bg = '#1F1012'; type = 'key';       key = $K.CtrlAltF12 }
+                    @{ name = 'Soundboard Overlay';label = 'Soundboard';  symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; type = 'key';       key = $K.CtrlGrave }
+                    @{ name = 'Maricarmen Sound';  label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
+                    @{ name = 'Maricarmen Chat';   label = 'Maricarmen';  symbol = 'maricarmen'; accent = '#FBBF24'; bg = '#1E170B'; badge = 'YELL'; type = 'wow_slash'; text = '/y Hasta luego, Maricarmen!' }
+                    @{ name = 'Sound 2';           label = 'Sound 2';     symbol = 'soundboard'; accent = '#A78BFA'; bg = '#161121'; type = 'key';       key = $K.CtrlAltF2 }
+                    @{ name = 'Sound 3';           label = 'Sound 3';     symbol = 'soundboard'; accent = '#34D399'; bg = '#0E1B16'; type = 'key';       key = $K.CtrlAltF3 }
+                    @{ name = 'Open Discord';      label = '';            logoPng = $WL.Discord; accent = '#5865F2'; bg = '#121426'; type = 'app';       exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
+                )
+            }
+        )
+    },
+    @{
+        folder = 'Discord'
+        displayName = 'Discord'
+        processName = 'Discord'
+        accent = '#5865F2'
+        logoPng = $WL.Discord
+        extraPlugins = @('DefaultWin')
+        pages = @(
+            @{
+                name = 'Voz & Call'
+                keys = @(
+                    @{ name = 'Mute Mic';      label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#121426'; type = 'key'; key = $K.CtrlShiftM }
+                    @{ name = 'Deafen';        label = 'Deafen';      symbol = 'deafen';     accent = '#F59E0B'; bg = '#1A150D'; type = 'key'; key = $K.CtrlShiftD }
+                    @{ name = 'Colgar';        label = 'Colgar';      symbol = 'hangup';     accent = '#EF4444'; bg = '#1F1012'; type = 'key'; key = $K.CtrlAltF12 }
+                    @{ name = 'Soundboard';    label = 'Soundboard';  symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; type = 'key'; key = $K.CtrlShiftB }
+                    @{ name = 'Maricarmen!';   label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
+                    @{ name = 'Quick Switch';  label = 'Buscar';      symbol = 'search';     accent = '#818CF8'; bg = '#131524'; type = 'key'; key = $K.CtrlK }
+                    $HomeAction
+                    @{ name = 'Canal Prev';    label = 'Canal Ant';   symbol = 'prev';       accent = '#94A3B8'; bg = '#141821'; type = 'key'; key = $K.AltUp }
+                    @{ name = 'Canal Next';    label = 'Canal Sig';   symbol = 'next';       accent = '#94A3B8'; bg = '#141821'; type = 'key'; key = $K.AltDown }
+                )
+            },
+            @{
+                name = 'Soundboard'
+                keys = @(
+                    @{ name = 'Maricarmen!';   label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = '1'; type = 'key'; key = $K.CtrlAltF1 }
+                    @{ name = 'Sound 2';       label = 'Sound 2';     symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; badge = '2'; type = 'key'; key = $K.CtrlAltF2 }
+                    @{ name = 'Sound 3';       label = 'Sound 3';     symbol = 'soundboard'; accent = '#34D399'; bg = '#0E1B16'; badge = '3'; type = 'key'; key = $K.CtrlAltF3 }
+                    @{ name = 'Sound 4';       label = 'Sound 4';     symbol = 'soundboard'; accent = '#FBBF24'; bg = '#1B160C'; badge = '4'; type = 'key'; key = $K.CtrlAltF4 }
+                    @{ name = 'Sound 5';       label = 'Sound 5';     symbol = 'soundboard'; accent = '#A78BFA'; bg = '#161121'; badge = '5'; type = 'key'; key = $K.CtrlAltF5 }
+                    @{ name = 'Sound 6';       label = 'Sound 6';     symbol = 'soundboard'; accent = '#FB7185'; bg = '#1E1115'; badge = '6'; type = 'key'; key = $K.CtrlAltF6 }
+                    $HomeAction
+                    @{ name = 'Abrir Panel';   label = 'Soundboard';  symbol = 'soundboard'; accent = '#5865F2'; bg = '#121426'; type = 'key'; key = $K.CtrlShiftB }
+                    @{ name = 'Mute Audio';    nativeRef = '$DefaultWin___ResetVolume' }
+                )
             }
         )
     }
@@ -1427,7 +1561,7 @@ $DefPageSpecs = @(
             @{ name = 'Hearthstone';  label = ''; exeIcon = $EXE.Hearthstone; accent = '#FBBF24'; bg = '#1B150D'; type = 'app'; exe = $EXE.Hearthstone; workDir = (Split-Path -Parent $EXE.Hearthstone) }
             @{ name = 'CurseForge';   label = ''; exeIcon = $EXE.CurseForge;  accent = '#F97316'; bg = '#19120D'; type = 'app'; exe = $EXE.CurseForge;  workDir = (Split-Path -Parent $EXE.CurseForge) }
             @{ name = 'Spotify';      label = ''; logoPng = $WL.Spotify;      accent = '#22C55E'; bg = '#0E1A12'; type = 'app'; exe = 'shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify' }
-            @{ name = 'Razer Synapse';label = ''; logoPng = $WL.Razer;        accent = '#22C55E'; bg = '#0D1911'; type = 'app'; exe = $EXE.Razer;       workDir = (Split-Path -Parent $EXE.Razer) }
+            @{ name = 'Discord';      label = ''; logoPng = $WL.Discord;      accent = '#5865F2'; bg = '#121426'; type = 'app'; exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
             @{ name = 'NVIDIA App';   label = ''; logoPng = $WL.Nvidia;       accent = '#4ADE80'; bg = '#0E1A12'; type = 'app'; exe = $EXE.Nvidia;      workDir = (Split-Path -Parent $EXE.Nvidia) }
             @{ name = 'YouTube';      label = ''; logoPng = $WL.YouTube;      accent = '#EF4444'; bg = '#1B1012'; type = 'url'; url = 'https://www.youtube.com' }
         )

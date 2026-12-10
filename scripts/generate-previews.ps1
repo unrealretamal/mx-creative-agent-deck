@@ -147,12 +147,16 @@ function Render-DeckPreview([string]$profileDir, [int]$pageIndex, [string]$title
 $defProf = (Get-ChildItem "$StageDir\Applications\@_defaultwin\Profiles" -Directory | Select-Object -First 1).FullName
 $wowProf = (Get-ChildItem "$StageDir\Applications\Wow\Profiles" -Directory | Select-Object -First 1).FullName
 $curProf = (Get-ChildItem "$StageDir\Applications\Cursor\Profiles" -Directory | Select-Object -First 1).FullName
+$disProf = (Get-ChildItem "$StageDir\Applications\Discord\Profiles" -Directory | Select-Object -First 1).FullName
 
 Render-DeckPreview $defProf 0 "Page 1 — General Launcher"     (Join-Path $OutDir 'general-page1.png')
 Render-DeckPreview $defProf 1 "Page 2 — AI Coding Agents"     (Join-Path $OutDir 'agents-page2.png')
-Render-DeckPreview $defProf 2 "Page 3 — Gaming & Media"       (Join-Path $OutDir 'gaming-page3.png')
+Render-DeckPreview $defProf 2 "Page 3 — Gaming & Discord"     (Join-Path $OutDir 'gaming-page3.png')
 Render-DeckPreview $wowProf 0 "World of Warcraft — UI"        (Join-Path $OutDir 'wow-ui.png')
 Render-DeckPreview $wowProf 1 "World of Warcraft — Raid & M+" (Join-Path $OutDir 'wow-raid.png')
 Render-DeckPreview $wowProf 2 "World of Warcraft — Tools"     (Join-Path $OutDir 'wow-tools.png')
+Render-DeckPreview $wowProf 3 "WoW — Discord & Soundboard"    (Join-Path $OutDir 'wow-discord.png')
+Render-DeckPreview $disProf 0 "Discord — Voz & Call"          (Join-Path $OutDir 'discord-call.png')
+Render-DeckPreview $disProf 1 "Discord — Soundboard"          (Join-Path $OutDir 'discord-soundboard.png')
 Render-DeckPreview $curProf 2 "Cursor — Git & PR Macros"      (Join-Path $OutDir 'cursor-git.png')
 Render-DeckPreview $curProf 3 "Cursor — Live Agent Controls"  (Join-Path $OutDir 'cursor-live.png')

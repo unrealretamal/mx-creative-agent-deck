@@ -26,6 +26,7 @@ $WebLogos = [ordered]@{
     'spotify'      = 'https://www.google.com/s2/favicons?domain=open.spotify.com&sz=128'
     'youtube'      = 'https://www.google.com/s2/favicons?domain=youtube.com&sz=128'
     # Gaming & World of Warcraft
+    'discord'      = 'https://www.google.com/s2/favicons?domain=discord.com&sz=128'
     'battlenet'    = 'https://www.google.com/s2/favicons?domain=battle.net&sz=128'
     'curseforge'   = 'https://www.google.com/s2/favicons?domain=curseforge.com&sz=128'
     'razer'        = 'https://www.google.com/s2/favicons?domain=razer.com&sz=128'
