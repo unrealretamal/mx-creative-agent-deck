@@ -376,21 +376,7 @@ namespace Loupedeck.AgentPadPlugin
             return true;
         }
 
-        private static String CleanParam(String actionParameter)
-        {
-            if (String.IsNullOrEmpty(actionParameter))
-            {
-                return "";
-            }
-
-            var sep = actionParameter.LastIndexOf("___", StringComparison.Ordinal);
-            if (sep >= 0 && sep + 3 < actionParameter.Length)
-            {
-                return actionParameter.Substring(sep + 3);
-            }
-
-            var idx = actionParameter.LastIndexOf(':');
-            return idx >= 0 && idx < actionParameter.Length - 1 ? actionParameter.Substring(idx + 1) : actionParameter;
-        }
+        private static String CleanParam(String actionParameter) =>
+            ActionParam.Extract(actionParameter, "", ':');
     }
 }

@@ -7,7 +7,7 @@ namespace Loupedeck.AgentPadPlugin
 
     /// <summary>
     /// AgentPad: nine live keys for your coding agents and their sub-agents
-    /// (Claude Code, Codex, Antigravity, Gemini CLI), fed by hooks/agent-status.
+    /// (Claude Code, Codex, OpenCode, Cursor, Antigravity), fed by hooks/agent-status.
     /// Commands are auto-discovered by the SDK; they share the one <see cref="Hub"/>.
     /// </summary>
     public class AgentPadPlugin : Plugin

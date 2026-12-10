@@ -51,6 +51,7 @@ namespace AgentPad.Tests
             Run(nameof(WorkspaceSummaryAndEntryBadgeRenderCleanly), WorkspaceSummaryAndEntryBadgeRenderCleanly);
             Run(nameof(HookBootstrapExtractsSafelyAndConfiguresIdempotently), HookBootstrapExtractsSafelyAndConfiguresIdempotently);
             Run(nameof(RenderingAllocatesZeroLohAndCachesDuplicateFrames), RenderingAllocatesZeroLohAndCachesDuplicateFrames);
+            Run(nameof(BridgeDiagnosticsInspectsHooksAndPersistsStatus), BridgeDiagnosticsInspectsHooksAndPersistsStatus);
 
             Console.WriteLine();
             Console.WriteLine($"{_passed} passed, {Failures.Count} failed");
@@ -456,6 +457,8 @@ namespace AgentPad.Tests
                 ControlDeck.SetupHooks(5),
                 ControlDeck.ShowPreview("giant"),
                 ControlDeck.ShowPreview("parade"),
+                ControlDeck.BridgeStatus(new BridgeSnapshot(5, 5, 2, 0, 1, 6, true, true, Array.Empty<String>(), 1000)),
+                ControlDeck.BridgeStatus(new BridgeSnapshot(2, 5, 0, 1, 0, 15, true, true, new[] { "Codex", "OpenCode" }, 1000)),
                 ControlDeck.ExitWorkspace(),
             };
 
@@ -882,6 +885,37 @@ namespace AgentPad.Tests
 
             Directory.Delete(home, true);
             Directory.Delete(homeWin, true);
+        }
+
+        private static void BridgeDiagnosticsInspectsHooksAndPersistsStatus()
+        {
+            var home = Path.Combine(Path.GetTempPath(), "agentpad-bridge-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(home, ".agentboard", "bin"));
+            Directory.CreateDirectory(Path.Combine(home, ".claude"));
+            Directory.CreateDirectory(Path.Combine(home, ".codex"));
+            Directory.CreateDirectory(Path.Combine(home, ".config", "opencode", "plugins"));
+            var hookFile = OperatingSystem.IsWindows() ? "agent-status.ps1" : "agent-status";
+            File.WriteAllText(Path.Combine(home, ".agentboard", "bin", hookFile), "# ok");
+            File.WriteAllText(Path.Combine(home, ".claude", "settings.json"), "{\"command\":\"agent-status\"}");
+            File.WriteAllText(Path.Combine(home, ".codex", "hooks.json"), "{\"command\":\"agent-status\"}");
+            File.WriteAllText(Path.Combine(home, ".codex", "config.toml"), "[features]\ncodex_hooks = true\n");
+            File.WriteAllText(Path.Combine(home, ".config", "opencode", "plugins", "agentpad.js"), "export default { id: 'agentpad', setup: () => {} };");
+
+            var summary = new WorkspaceSummary(1, 0, false, 2, false, "api");
+            var settings = new PadSettings { Fps = 6, Animations = true };
+            var snap = BridgeDiagnostics.Inspect(summary, settings, homeDir: home, persist: true);
+
+            Assert(snap.WiredHooks == 3 && snap.TotalHooks == 5, $"expected 3/5 hooks, got {snap.WiredHooks}/{snap.TotalHooks}");
+            Assert(snap.IsHealthy && snap.MissingHooks.Contains("Cursor") && snap.MissingHooks.Contains("Antigravity"), "healthy with expected missing hooks");
+            var statusFile = Path.Combine(home, ".agentboard", "bridge-status.json");
+            Assert(File.Exists(statusFile), "persisted bridge-status.json");
+            var json = File.ReadAllText(statusFile);
+            Assert(json.Contains("\"wiredHooks\": 3") && json.Contains("\"fps\": 6"), "json payload: " + json);
+
+            var card = ControlDeck.BridgeStatus(snap);
+            Assert(card.Header == "MX BRIDGE" && card.Badge == "OK" && card.Title == "3/5 Hooks", "card spec");
+
+            Directory.Delete(home, true);
         }
     }
 

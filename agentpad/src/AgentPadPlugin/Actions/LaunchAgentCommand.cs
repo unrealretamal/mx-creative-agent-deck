@@ -23,7 +23,7 @@ namespace Loupedeck.AgentPadPlugin
 
         protected override void RunCommand(String actionParameter)
         {
-            var spec = Launchpad.GetById(ExtractId(actionParameter));
+            var spec = Launchpad.GetById(ActionParam.Extract(actionParameter, "claude"));
             var cwd = AgentPadPlugin.Hub.Settings.LaunchpadCwd;
             Task.Run(() => Launchpad.Launch(spec, cwd));
         }
@@ -33,26 +33,9 @@ namespace Loupedeck.AgentPadPlugin
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize)
         {
             var (w, h) = FaceDrawer.Size(imageSize);
-            var spec = Launchpad.GetById(ExtractId(actionParameter));
+            var spec = Launchpad.GetById(ActionParam.Extract(actionParameter, "claude"));
             var tile = new Tile { Kind = TileKind.Launcher, Launcher = spec };
             return FaceDrawer.Draw(KeyFace.Render(tile, w, h, 0), w, h);
-        }
-
-        private static String ExtractId(String parameter)
-        {
-            if (String.IsNullOrEmpty(parameter))
-            {
-                return "claude";
-            }
-
-            var sep = parameter.LastIndexOf("___", StringComparison.Ordinal);
-            if (sep >= 0 && sep + 3 < parameter.Length)
-            {
-                return parameter.Substring(sep + 3);
-            }
-
-            var idx = parameter.LastIndexOf('.');
-            return idx >= 0 && idx < parameter.Length - 1 ? parameter.Substring(idx + 1) : parameter;
         }
     }
 }

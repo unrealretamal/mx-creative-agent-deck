@@ -1,11 +1,12 @@
 # Backs up current Loupedeck70 (MX Creative Keypad) configuration, installs staged profiles
-# + .lp5 backups, and cleanly reloads LogiPluginService.
+# + .lp5 backups, validates integrity, and cleanly reloads LogiPluginService via LogiBridge.
 param(
     [Parameter(Mandatory=$true)][string]$StageDir,
     [string]$ExportsRoot = (Join-Path $env:USERPROFILE 'Downloads\MXCreativeAgentDeck')
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\LogiBridge.ps1')
 
 $LogiAppsDir = Join-Path $env:LOCALAPPDATA 'Logi\LogiPluginService\Applications\Loupedeck70'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -21,11 +22,8 @@ if (Test-Path $LogiAppsDir) {
 Write-Host "==> 2. Copying .lp5 profile exports to $ExportsRoot\profiles"
 Copy-Item -Force -Path (Join-Path $StageDir 'lp5\*.lp5') -Destination (Join-Path $ExportsRoot 'profiles')
 
-Write-Host "==> 3. Stopping LogiPluginService cleanly before updating profiles"
-$wasRunning = @(Get-Process -Name 'LogiPluginService' -ErrorAction SilentlyContinue)
-if ($wasRunning.Count -gt 0) {
-    Stop-Process -Name 'LogiPluginService' -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 2
+Write-Host "==> 3. Stopping LogiPluginService safely (preserving logioptionsplus_agent)"
+if (Stop-LogiPluginServiceSafe) {
     Write-Host "  stopped    LogiPluginService"
 }
 
@@ -47,11 +45,11 @@ foreach ($appDir in $StagedApps) {
         $targetGuid = Split-Path -Leaf $dstProf
         $srcGuid = Split-Path -Leaf $srcProf
         New-Item -ItemType Directory -Force -Path $dstProf, (Join-Path $dstProf 'ActionIcons'), (Join-Path $dstProf 'ActionImages'), (Join-Path $dstProf 'metadata') | Out-Null
-        $profRaw = [System.IO.File]::ReadAllText((Join-Path $srcProf 'ProfileInfo.json'), [System.Text.Encoding]::UTF8)
+        $profRaw = Read-Utf8Text (Join-Path $srcProf 'ProfileInfo.json')
         if ($targetGuid -ne $srcGuid) {
             $profRaw = $profRaw.Replace($srcGuid, $targetGuid)
         }
-        [System.IO.File]::WriteAllText((Join-Path $dstProf 'ProfileInfo.json'), $profRaw, [System.Text.UTF8Encoding]::new($false))
+        Write-Utf8Text -Path (Join-Path $dstProf 'ProfileInfo.json') -Content $profRaw
         Copy-Item -Force (Join-Path $srcProf 'ActionIcons\*') (Join-Path $dstProf 'ActionIcons')
         Copy-Item -Force (Join-Path $srcProf 'ActionImages\*') (Join-Path $dstProf 'ActionImages')
         Write-Host "  updated    @_defaultwin (Profile: $targetGuid)"
@@ -62,19 +60,20 @@ foreach ($appDir in $StagedApps) {
     }
 }
 
-Write-Host "==> 5. Restarting LogiPluginService"
-$svcExe = Join-Path $env:ProgramFiles 'Logi\LogiPluginService\LogiPluginService.exe'
-if (Test-Path $svcExe) {
-    Start-Process -FilePath $svcExe -WindowStyle Hidden
-    Start-Sleep -Seconds 4
-    $running = @(Get-Process -Name 'LogiPluginService' -ErrorAction SilentlyContinue)
-    if ($running.Count -gt 0) {
-        Write-Host "  running    LogiPluginService (PID: $($running[0].Id))"
-    } else {
-        Write-Host "  warning    LogiPluginService did not stay running; open Logi Options+ to launch it."
-    }
+Write-Host "==> 5. Verifying deployed profile integrity"
+$integrity = @(Test-ProfileDirectoryIntegrity -LoupedeckDir $LogiAppsDir)
+$broken = @($integrity | Where-Object { -not $_.Healthy })
+if ($broken.Count -gt 0) {
+    throw "Profile integrity check failed for: $(($broken | ForEach-Object { $_.App }) -join ', ')"
+}
+Write-Host "  verified   $($integrity.Count) profile(s) OK (valid JSON, 0 mojibake, 0 empty images)"
+
+Write-Host "==> 6. Waiting for logioptionsplus_agent to respawn LogiPluginService"
+$ready = Wait-LogiPluginServiceReady -TimeoutSeconds 12
+if ($ready.Ready) {
+    Write-Host "  ready      $($ready.Message)"
 } else {
-    Write-Host "  note       Start Logi Options+ manually to reload profiles."
+    Write-Host "  note       $($ready.Message)" -ForegroundColor Yellow
 }
 
 Write-Host "==> Done! Installed applications in Loupedeck70:"

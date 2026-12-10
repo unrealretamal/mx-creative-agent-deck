@@ -62,7 +62,7 @@ namespace Loupedeck.AgentPadPlugin
             }
 
             var step = diff > 0 ? 1 : -1;
-            switch (Tail(actionParameter))
+            switch (ActionParam.Extract(actionParameter, "effort"))
             {
                 case "mode":
                     AgentPadPlugin.Hub.StepMode(step);
@@ -81,29 +81,12 @@ namespace Loupedeck.AgentPadPlugin
         protected override String GetAdjustmentValue(String actionParameter)
         {
             var st = AgentPadPlugin.Hub.CurrentSteering;
-            return Tail(actionParameter) switch
+            return ActionParam.Extract(actionParameter, "effort") switch
             {
                 "mode" => st.Mode,
                 "calm" => this._calmLabel,
                 _ => st.Effort,
             };
-        }
-
-        private static String Tail(String p)
-        {
-            if (String.IsNullOrEmpty(p))
-            {
-                return "effort";
-            }
-
-            var sep = p.LastIndexOf("___", StringComparison.Ordinal);
-            if (sep >= 0 && sep + 3 < p.Length)
-            {
-                return p.Substring(sep + 3);
-            }
-
-            var idx = p.LastIndexOf('.');
-            return idx >= 0 && idx < p.Length - 1 ? p.Substring(idx + 1) : p;
         }
     }
 
@@ -128,7 +111,7 @@ namespace Loupedeck.AgentPadPlugin
 
         protected override void RunCommand(String actionParameter)
         {
-            switch (Tail(actionParameter))
+            switch (ActionParam.Extract(actionParameter, "confirm"))
             {
                 case "confirm":
                     AgentPadPlugin.Hub.ConfirmSelection();
@@ -151,30 +134,13 @@ namespace Loupedeck.AgentPadPlugin
         {
             var st = AgentPadPlugin.Hub.CurrentSteering;
             var hasQ = AgentPadPlugin.Hub.HasActiveQuestion;
-            return Tail(actionParameter) switch
+            return ActionParam.Extract(actionParameter, "confirm") switch
             {
                 "confirm" => FaceDrawer.Control(imageSize, ControlDeck.ConfirmChoice(hasQ)),
                 "recommended" => FaceDrawer.Control(imageSize, ControlDeck.AcceptRecommended(hasQ, AgentPadPlugin.Hub.WaitingCount)),
                 "mode" => FaceDrawer.Control(imageSize, ControlDeck.Autonomy(st.Mode)),
                 _ => FaceDrawer.Control(imageSize, ControlDeck.Effort(st.Effort)),
             };
-        }
-
-        private static String Tail(String p)
-        {
-            if (String.IsNullOrEmpty(p))
-            {
-                return "confirm";
-            }
-
-            var sep = p.LastIndexOf("___", StringComparison.Ordinal);
-            if (sep >= 0 && sep + 3 < p.Length)
-            {
-                return p.Substring(sep + 3);
-            }
-
-            var idx = p.LastIndexOf('.');
-            return idx >= 0 && idx < p.Length - 1 ? p.Substring(idx + 1) : p;
         }
     }
 }

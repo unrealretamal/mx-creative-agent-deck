@@ -150,10 +150,39 @@ namespace AgentPad.Core
                 "SETUP",
                 "MCP",
                 "Hooks+MCP",
-                "Claude·Codex·Agy",
+                "Claude·Codex·OC",
                 "tap: wire configs",
                 Theme.Accent,
                 Lit: false);
+        }
+
+        public static ControlSpec BridgeStatus(BridgeSnapshot snap)
+        {
+            if (snap == null)
+            {
+                return new ControlSpec("MX BRIDGE", "?", "Checking", "inspecting hooks", "tap: refresh", Theme.Idle);
+            }
+
+            var healthy = snap.IsHealthy;
+            var col = healthy ? Theme.Done : (snap.WiredHooks > 0 ? Theme.NeedsYou : Theme.Urgent);
+            var fpsText = snap.Animations ? $"{snap.Fps} fps" : "calm";
+            var detail = snap.WaitingAgents > 0
+                ? $"{snap.WaitingAgents} wait · {fpsText}"
+                : (snap.RunningAgents > 0 ? $"{snap.RunningAgents} run · {fpsText}" : $"idle · {fpsText}");
+            var footer = snap.MissingHooks.Count > 0 && !healthy
+                ? "chk: " + snap.MissingHooks[0]
+                : "tap: refresh";
+
+            return new ControlSpec(
+                "MX BRIDGE",
+                healthy ? "OK" : "CHK",
+                $"{snap.WiredHooks}/{snap.TotalHooks} Hooks",
+                detail,
+                footer,
+                col,
+                Lit: healthy,
+                StepFill: Math.Clamp(snap.WiredHooks, 0, snap.TotalHooks),
+                StepCount: snap.TotalHooks);
         }
 
         public static ControlSpec ShowPreview(String kind) => (kind ?? "giant") switch

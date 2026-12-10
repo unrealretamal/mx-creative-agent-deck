@@ -14,8 +14,8 @@ namespace Loupedeck.AgentPadPlugin
         public SetupHooksCommand()
             : base(
                 displayName: "Setup agent hooks & MCP",
-                description: "Wire Claude, Codex, Antigravity, and Gemini hooks + MCP and export .lp5 profiles to Downloads/AgentPad",
-                groupName: "Agent tools")
+                description: "Wire Claude, Codex, OpenCode, Cursor, and Antigravity hooks + MCP and export .lp5 profiles to Downloads/AgentPad",
+                groupName: "AgentPad Bridge")
         {
             this.SetWidget(true);
             PluginProvisioner.SetupCompleted += () => this.ActionImageChanged();
