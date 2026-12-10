@@ -958,7 +958,9 @@ namespace AgentPad.Core
         {
             var tty = a.Tty;
             var pid = a.Pid;
-            Task.Run(() => TerminalFocus.Focus(tty, pid));
+            var tool = a.Tool;
+            var project = a.Project;
+            Task.Run(() => TerminalFocus.Focus(tty, pid, tool, project));
         }
 
         private static void FocusPrompt(QuestionPrompt q)
@@ -970,7 +972,9 @@ namespace AgentPad.Core
 
             var tty = q.Tty;
             var pid = q.Pid;
-            Task.Run(() => TerminalFocus.Focus(tty, pid));
+            var tool = q.Tool;
+            var project = q.Project;
+            Task.Run(() => TerminalFocus.Focus(tty, pid, tool, project));
         }
         private readonly record struct CachedKeyFrame(Int32 Width, Int32 Height, Int64 Bucket, String Sig, KeyFrame Frame);
     }

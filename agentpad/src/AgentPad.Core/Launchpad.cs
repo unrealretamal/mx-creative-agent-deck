@@ -374,11 +374,12 @@ end run";
 
                     if (spec.Kind != LauncherKind.TerminalShell)
                     {
+                        var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(psCmd));
                         psi.ArgumentList.Add(psExe);
                         psi.ArgumentList.Add("-NoLogo");
                         psi.ArgumentList.Add("-NoExit");
-                        psi.ArgumentList.Add("-Command");
-                        psi.ArgumentList.Add(psCmd);
+                        psi.ArgumentList.Add("-EncodedCommand");
+                        psi.ArgumentList.Add(encoded);
                     }
 
                     Process.Start(psi);

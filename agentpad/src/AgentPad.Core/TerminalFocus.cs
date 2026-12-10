@@ -49,9 +49,9 @@ on run argv
   return """"
 end run";
 
-        public static String Focus(String tty) => Focus(tty, 0);
+        public static String Focus(String tty) => Focus(tty, 0, null, null);
 
-        public static String Focus(String tty, Int32 pid)
+        public static String Focus(String tty, Int32 pid, String tool = null, String project = null)
         {
             if (OperatingSystem.IsMacOS())
             {
@@ -60,7 +60,13 @@ end run";
 
             if (OperatingSystem.IsWindows())
             {
-                return FocusWindowsPid(pid);
+                var focused = FocusWindowsPid(pid);
+                if (!String.IsNullOrEmpty(focused))
+                {
+                    return focused;
+                }
+
+                return FocusWindowsByToolAndProject(tool, project);
             }
 
             return "";
@@ -153,17 +159,160 @@ end run";
                     return "";
                 }
 
-                if (Win32.IsIconic(found))
-                {
-                    Win32.ShowWindow(found, Win32.SW_RESTORE);
-                }
-
-                Win32.SetForegroundWindow(found);
+                ForceForeground(found);
                 return matchedPid.ToString();
             }
             catch (Exception)
             {
                 return "";
+            }
+        }
+
+        private static String FocusWindowsByToolAndProject(String tool, String project)
+        {
+            try
+            {
+                var t = (tool ?? "").Trim().ToLowerInvariant();
+                var p = (project ?? "").Trim();
+                String[] preferredProcs = t switch
+                {
+                    "cursor" => new[] { "cursor" },
+                    "agy" or "antigravity" => new[] { "antigravity", "windowsterminal", "pwsh", "powershell" },
+                    "claude" or "codex" or "opencode" or "copilot" or "gemini" => new[] { "windowsterminal", "pwsh", "powershell", "code", "cursor", "antigravity" },
+                    _ => new[] { "windowsterminal", "cursor", "antigravity", "code", "pwsh", "powershell" },
+                };
+
+                var pidToName = new Dictionary<UInt32, String>();
+                foreach (var proc in Process.GetProcesses())
+                {
+                    try
+                    {
+                        pidToName[(UInt32)proc.Id] = proc.ProcessName.ToLowerInvariant();
+                    }
+                    catch (Exception)
+                    {
+                    }
+                    finally
+                    {
+                        proc.Dispose();
+                    }
+                }
+
+                var bestHwnd = IntPtr.Zero;
+                var bestPid = 0u;
+                var bestScore = -1;
+
+                Win32.EnumWindows((hWnd, _) =>
+                {
+                    if (!Win32.IsWindowVisible(hWnd))
+                    {
+                        return true;
+                    }
+
+                    var titleLen = Win32.GetWindowTextLength(hWnd);
+                    if (titleLen <= 0)
+                    {
+                        return true;
+                    }
+
+                    Win32.GetWindowThreadProcessId(hWnd, out var winPid);
+                    if (!pidToName.TryGetValue(winPid, out var pname))
+                    {
+                        return true;
+                    }
+
+                    var rank = Array.IndexOf(preferredProcs, pname);
+                    if (rank < 0)
+                    {
+                        return true;
+                    }
+
+                    var sb = new System.Text.StringBuilder(titleLen + 1);
+                    Win32.GetWindowText(hWnd, sb, sb.Capacity);
+                    var title = sb.ToString();
+
+                    var score = (preferredProcs.Length - rank) * 10;
+                    if (!String.IsNullOrEmpty(t) && title.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        score += 40;
+                    }
+
+                    if (!String.IsNullOrEmpty(p) && p.Length >= 2 && title.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        score += 25;
+                    }
+
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestHwnd = hWnd;
+                        bestPid = winPid;
+                    }
+
+                    return true;
+                }, IntPtr.Zero);
+
+                if (bestHwnd == IntPtr.Zero)
+                {
+                    return "";
+                }
+
+                ForceForeground(bestHwnd);
+                return bestPid.ToString();
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        private static void ForceForeground(IntPtr hWnd)
+        {
+            if (hWnd == IntPtr.Zero)
+            {
+                return;
+            }
+
+            if (Win32.IsIconic(hWnd))
+            {
+                Win32.ShowWindow(hWnd, Win32.SW_RESTORE);
+            }
+
+            Win32.AllowSetForegroundWindow(Win32.ASFW_ANY);
+
+            var fg = Win32.GetForegroundWindow();
+            var fgThread = fg != IntPtr.Zero ? Win32.GetWindowThreadProcessId(fg, out _) : 0u;
+            var targetThread = Win32.GetWindowThreadProcessId(hWnd, out _);
+            var curThread = Win32.GetCurrentThreadId();
+            var attachedFg = false;
+            var attachedTarget = false;
+
+            try
+            {
+                if (fgThread != 0 && fgThread != curThread)
+                {
+                    attachedFg = Win32.AttachThreadInput(curThread, fgThread, true);
+                }
+
+                if (targetThread != 0 && targetThread != curThread && targetThread != fgThread)
+                {
+                    attachedTarget = Win32.AttachThreadInput(curThread, targetThread, true);
+                }
+
+                Win32.BringWindowToTop(hWnd);
+                Win32.SetForegroundWindow(hWnd);
+            }
+            finally
+            {
+                if (attachedTarget)
+                {
+                    Win32.AttachThreadInput(curThread, targetThread, false);
+                }
+
+                if (attachedFg)
+                {
+                    Win32.AttachThreadInput(curThread, fgThread, false);
+                }
             }
         }
 
@@ -215,6 +364,7 @@ end run";
         {
             public const UInt32 TH32CS_SNAPPROCESS = 0x00000002;
             public const Int32 SW_RESTORE = 9;
+            public const UInt32 ASFW_ANY = 0xFFFFFFFF;
 
             public delegate Boolean EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
@@ -250,7 +400,28 @@ end run";
             public static extern Boolean SetForegroundWindow(IntPtr hWnd);
 
             [DllImport("user32.dll")]
+            public static extern Boolean BringWindowToTop(IntPtr hWnd);
+
+            [DllImport("user32.dll")]
+            public static extern IntPtr GetForegroundWindow();
+
+            [DllImport("user32.dll")]
+            public static extern Boolean AttachThreadInput(UInt32 idAttach, UInt32 idAttachTo, Boolean fAttach);
+
+            [DllImport("user32.dll")]
+            public static extern Boolean AllowSetForegroundWindow(UInt32 dwProcessId);
+
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+            public static extern Int32 GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, Int32 nMaxCount);
+
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+            public static extern Int32 GetWindowTextLength(IntPtr hWnd);
+
+            [DllImport("user32.dll")]
             public static extern UInt32 GetWindowThreadProcessId(IntPtr hWnd, out UInt32 lpdwProcessId);
+
+            [DllImport("kernel32.dll")]
+            public static extern UInt32 GetCurrentThreadId();
 
             [DllImport("kernel32.dll", SetLastError = true)]
             public static extern IntPtr CreateToolhelp32Snapshot(UInt32 dwFlags, UInt32 th32ProcessID);

@@ -32,7 +32,7 @@ try {
     }
 
     $ev = if ($eventArg) { $eventArg } else { FirstVal @($in.hook_event_name, $in.hookEventName, $in.type) }
-    $sid = FirstVal @($in.session_id, $in.conversationId, $in.conversation_id, $in.'thread-id')
+    $sid = FirstVal @($in.session_id, $in.conversationId, $in.conversation_id, $in.'thread-id', $in.thread_id)
     $aid = FirstVal @($in.agent_id)
     $atype = FirstVal @($in.agent_type, $in.subagent_type)
     $ws0 = if ($in.workspacePaths -and $in.workspacePaths.Count -gt 0) {
@@ -51,25 +51,33 @@ try {
     $err = Clean (FirstVal @($in.error_type, $in.error, $in.reason, $termErr))
 
     # Walk up from this PowerShell process to find the agent process PID (for crash cleanup & Win32 window focus).
+    # Wrapped in its own try/catch so restricted sandboxes (where CIM/WMI is blocked) NEVER abort slot writes.
     $agentPid = 0
     if ($env:AGENTPAD_CLI -eq '1') {
         $agentPid = if ($env:AGENTPAD_PID) { [int]$env:AGENTPAD_PID } else { 0 }
     } else {
-        $cur = $PID
-        for ($i = 0; $i -lt 5 -and $cur -gt 4; $i++) {
-            $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $cur"
-            if (-not $proc) { break }
-            $parentId = [int]$proc.ParentProcessId
-            if ($parentId -le 4) { break }
-            $parent = Get-Process -Id $parentId
-            if ($parent -and $parent.ProcessName -notin @('pwsh', 'powershell', 'cmd', 'conhost')) {
-                $agentPid = $parentId
-                break
+        try {
+            $cur = $PID
+            for ($i = 0; $i -lt 5 -and $cur -gt 4; $i++) {
+                $parentId = 0
+                $curProc = Get-Process -Id $cur -ErrorAction SilentlyContinue
+                if ($curProc -and $curProc.PSObject.Properties['Parent'] -and $curProc.Parent) {
+                    $parentId = [int]$curProc.Parent.Id
+                } else {
+                    $cimProc = Get-CimInstance Win32_Process -Filter "ProcessId = $cur" -ErrorAction Stop
+                    if ($cimProc) { $parentId = [int]$cimProc.ParentProcessId }
+                }
+                if ($parentId -le 4) { break }
+                $parent = Get-Process -Id $parentId -ErrorAction SilentlyContinue
+                if ($parent -and $parent.ProcessName -notin @('pwsh', 'powershell', 'cmd', 'conhost')) {
+                    $agentPid = $parentId
+                    break
+                }
+                $cur = $parentId
             }
-            $cur = $parentId
-        }
+        } catch {}
     }
-    if (-not $sid) { $sid = "pid$agentPid" }
+    if (-not $sid) { $sid = if ($agentPid -gt 0) { "pid$agentPid" } else { "$tool-$PID" } }
 
     $beat = 0
     $isIdlePrompt = $false
@@ -110,12 +118,18 @@ try {
     if ($tool -eq 'copilot' -and $ev -eq 'SessionStart' -and (Test-Path $file)) { exit 0 }
     $now = [int64][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 
-    $mutex = New-Object System.Threading.Mutex($false, "Local\AgentPad_$key")
+    $mutex = $null
     $locked = $false
     try {
-        $locked = $mutex.WaitOne(250)
-    } catch [System.Threading.AbandonedMutexException] {
-        $locked = $true
+        $mutex = New-Object System.Threading.Mutex($false, "Local\AgentPad_$key")
+        try {
+            $locked = $mutex.WaitOne(250)
+        } catch [System.Threading.AbandonedMutexException] {
+            $locked = $true
+        }
+    } catch {
+        $mutex = $null
+        $locked = $false
     }
 
     try {
@@ -159,8 +173,8 @@ try {
         [System.IO.File]::WriteAllText($tmp, $json, [System.Text.UTF8Encoding]::new($false))
         Move-Item -Force $tmp $file
     } finally {
-        if ($locked) { $mutex.ReleaseMutex() }
-        $mutex.Dispose()
+        if ($locked -and $mutex) { try { $mutex.ReleaseMutex() } catch {} }
+        if ($mutex) { try { $mutex.Dispose() } catch {} }
     }
 } catch {}
 exit 0

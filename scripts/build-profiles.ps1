@@ -1168,6 +1168,20 @@ $AppSpecs = @(
                     @{ name = 'Accept All';  nativeRef = '$Cursor___Loupedeck.CursorPlugin.AcceptAllCommand' }
                     @{ name = 'Deny';        nativeRef = '$Cursor___Loupedeck.CursorPlugin.DenyCommand' }
                 )
+            },
+            @{
+                name = 'Monitor Live'
+                keys = @(
+                    @{ name = 'Agent 1'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___1' }
+                    @{ name = 'Agent 2'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___2' }
+                    @{ name = 'Agent 3'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___3' }
+                    @{ name = 'Agent 4'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___4' }
+                    @{ name = 'Agent 5'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___5' }
+                    @{ name = 'Agent 6'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___6' }
+                    @{ name = 'Agent 7'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___7' }
+                    @{ name = 'Agent 8'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___8' }
+                    @{ name = 'Agent 9'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___9' }
+                )
             }
         )
     },
@@ -1250,13 +1264,13 @@ $AppSpecs = @(
                 keys = @(
                     @{ name = 'Claude Code'; label = '';            fullLogo = $HP.Claude; type = 'prompt'; text = 'claude' }
                     @{ name = 'Codex CLI';   label = '';            fullLogo = $HP.Codex;  type = 'prompt'; text = 'codex' }
+                    @{ name = 'OpenCode';    label = '';            fullLogo = $WL.OpenCode; type = 'prompt'; text = 'opencode' }
                     @{ name = 'Antigravity'; label = '';            ictIcon = $ICT.Antigravity; accent = '#818CF8'; badge = 'CLI'; type = 'prompt'; text = 'agy' }
-                    @{ name = 'Prev Tab';    label = 'Prev Tab';    symbol = 'prev';       accent = '#94A3B8'; type = 'key';    key = $K.CtrlShiftTab }
                     @{ name = 'New Tab';     label = 'New Tab';     symbol = 'plus';       accent = '#38BDF8'; type = 'key';    key = $K.CtrlShiftT }
                     @{ name = 'Next Tab';    label = 'Next Tab';    symbol = 'next';       accent = '#94A3B8'; type = 'key';    key = $K.CtrlTab }
                     $HomeAction
-                    @{ name = 'Voice';       label = 'Voice';       symbol = 'mic';        accent = '#F472B6'; type = 'key';    key = $K.WinH }
                     @{ name = 'Interrupt';   label = 'Stop';        symbol = 'stop';       accent = '#F87171'; type = 'key';    key = $K.CtrlC }
+                    @{ name = 'AgentPad';    nativeRef = $AGENTPAD_WORKSPACE }
                 )
             },
             @{
@@ -1284,7 +1298,21 @@ $AppSpecs = @(
                     @{ name = 'Push';        label = 'Push';        logoPng = $WL.Git;     accent = '#38BDF8'; badge = 'PUSH'; type = 'prompt'; text = $P.Push }
                     $HomeAction
                     @{ name = 'Split Pane';  label = 'Split Pane';  symbol = 'sidebar';    accent = '#94A3B8'; type = 'key';    key = $K.AltShiftD }
-                    @{ name = 'AgentPad';    nativeRef = $AGENTPAD_WORKSPACE }
+                    @{ name = 'Voice';       label = 'Voice';       symbol = 'mic';        accent = '#F472B6'; type = 'key';    key = $K.WinH }
+                )
+            },
+            @{
+                name = 'Monitor Live'
+                keys = @(
+                    @{ name = 'Agent 1'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___1' }
+                    @{ name = 'Agent 2'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___2' }
+                    @{ name = 'Agent 3'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___3' }
+                    @{ name = 'Agent 4'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___4' }
+                    @{ name = 'Agent 5'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___5' }
+                    @{ name = 'Agent 6'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___6' }
+                    @{ name = 'Agent 7'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___7' }
+                    @{ name = 'Agent 8'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___8' }
+                    @{ name = 'Agent 9'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___9' }
                 )
             }
         )
@@ -1302,12 +1330,12 @@ $AppSpecs = @(
                 keys = @(
                     @{ name = 'Claude Code'; label = '';            fullLogo = $HP.Claude; type = 'prompt'; text = 'claude' }
                     @{ name = 'Codex CLI';   label = '';            fullLogo = $HP.Codex;  type = 'prompt'; text = 'codex' }
+                    @{ name = 'OpenCode';    label = '';            fullLogo = $WL.OpenCode; type = 'prompt'; text = 'opencode' }
                     @{ name = 'Antigravity'; label = '';            ictIcon = $ICT.Antigravity; accent = '#818CF8'; badge = 'CLI'; type = 'prompt'; text = 'agy' }
-                    @{ name = 'Review Code'; label = 'Review';      symbol = 'check';      accent = '#34D399'; type = 'prompt'; text = $P.Review }
                     @{ name = 'Fix Bug';     label = 'Fix Bug';     symbol = 'bug';        accent = '#F87171'; type = 'prompt'; text = $P.FixBug }
                     @{ name = 'Create PR';   label = 'Create PR';   logoPng = $HP.GitHub;  accent = '#A78BFA'; badge = 'PR';   type = 'prompt'; text = $P.CreatePR }
                     $HomeAction
-                    @{ name = 'Voice';       label = 'Voice';       symbol = 'mic';        accent = '#F472B6'; type = 'key';    key = $K.WinH }
+                    @{ name = 'Interrupt';   label = 'Stop';        symbol = 'stop';       accent = '#F87171'; type = 'key';    key = $K.CtrlC }
                     @{ name = 'AgentPad';    nativeRef = $AGENTPAD_WORKSPACE }
                 )
             },
@@ -1322,7 +1350,21 @@ $AppSpecs = @(
                     @{ name = 'Commit';      label = 'Commit';      logoPng = $WL.Git;     accent = '#34D399'; badge = 'CMT';  type = 'prompt'; text = $P.Commit }
                     $HomeAction
                     @{ name = 'Compact';     label = '/compact';    symbol = 'minus';      accent = '#818CF8'; type = 'prompt'; text = '/compact' }
-                    @{ name = 'Interrupt';   label = 'Stop';        symbol = 'stop';       accent = '#F87171'; type = 'key';    key = $K.CtrlC }
+                    @{ name = 'Voice';       label = 'Voice';       symbol = 'mic';        accent = '#F472B6'; type = 'key';    key = $K.WinH }
+                )
+            },
+            @{
+                name = 'Monitor Live'
+                keys = @(
+                    @{ name = 'Agent 1'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___1' }
+                    @{ name = 'Agent 2'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___2' }
+                    @{ name = 'Agent 3'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___3' }
+                    @{ name = 'Agent 4'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___4' }
+                    @{ name = 'Agent 5'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___5' }
+                    @{ name = 'Agent 6'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___6' }
+                    @{ name = 'Agent 7'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___7' }
+                    @{ name = 'Agent 8'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___8' }
+                    @{ name = 'Agent 9'; nativeRef = '$AgentPad___Loupedeck.AgentPadPlugin.AgentSlotCommand___9' }
                 )
             }
         )
