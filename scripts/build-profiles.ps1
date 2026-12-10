@@ -514,11 +514,62 @@ function Draw-RichEmblem {
             }
             'wm_clear' {
                 $g.FillEllipse($glow, 21, 10, 48, 48)
-                $clP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 248, 113, 113), 4.0)
+                $clP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 229, 72, 93), 4.0)
                 $clP.StartCap = 'Round'; $clP.EndCap = 'Round'
                 $g.DrawEllipse($clP, 28, 16, 34, 34)
                 $g.DrawLine($clP, 33, 45, 57, 21)
                 $clP.Dispose()
+            }
+            'wow_hearth' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # Carved hearthstone slab + glowing azure swirl
+                $stone = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF(45, 14)),
+                    (New-Object System.Drawing.PointF(60, 23)),
+                    (New-Object System.Drawing.PointF(58, 45)),
+                    (New-Object System.Drawing.PointF(45, 51)),
+                    (New-Object System.Drawing.PointF(32, 45)),
+                    (New-Object System.Drawing.PointF(30, 23))
+                )
+                $stB = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 226, 232, 240))
+                $stP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 148, 163, 184), 2.2)
+                $swP = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 56, 189, 248), 3.4)
+                $swP.StartCap = 'Round'; $swP.EndCap = 'Round'
+                $g.FillPolygon($stB, $stone); $g.DrawPolygon($stP, $stone)
+                $g.DrawArc($swP, 35, 23, 20, 20, 20, 290)
+                $g.FillEllipse($brushC, 42, 30, 6, 6)
+                $stB.Dispose(); $stP.Dispose(); $swP.Dispose()
+            }
+            'wow_lust' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # Heroism / Bloodlust lightning roar emblem
+                $bolt = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF(49, 13)),
+                    (New-Object System.Drawing.PointF(31, 34)),
+                    (New-Object System.Drawing.PointF(44, 34)),
+                    (New-Object System.Drawing.PointF(39, 51)),
+                    (New-Object System.Drawing.PointF(60, 29)),
+                    (New-Object System.Drawing.PointF(47, 29))
+                )
+                $g.FillPolygon($brushC, $bolt)
+                $g.DrawPolygon($penW, $bolt)
+            }
+            'wow_potion' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # RPG health/combat potion flask
+                $g.FillRectangle($brushW, 40, 15, 10, 6)
+                $g.FillEllipse($brushC, 30, 25, 30, 26)
+                $g.DrawEllipse($penW, 30, 25, 30, 26)
+                $g.FillEllipse($brushW, 36, 30, 6, 6)
+            }
+            'wow_group' {
+                $g.FillEllipse($glow, 20, 9, 50, 50)
+                # WoW Dungeon / M+ Group Finder green eye emblem
+                $g.FillEllipse($brushC, 25, 22, 40, 22)
+                $g.DrawEllipse($penW, 25, 22, 40, 22)
+                $g.FillEllipse($brushW, 37, 25, 16, 16)
+                $g.FillEllipse($brushD, 41, 29, 8, 8)
+                $g.FillEllipse($brushW, 40, 28, 3, 3)
             }
             default {
                 $g.FillEllipse($glow, 23, 11, 44, 44)
@@ -534,18 +585,20 @@ function Draw-RichEmblem {
     }
 }
 
-# Renders 90x90 PNG key icon: real logo first (full-bleed or framed on sleek dark card), else rich full-color emblem
+# Renders 90x90 PNG key icon in retamal.xyz v3 dark theme (#0A0A0B / #111113 / #27272B hairline + Signal Pink #F387A1)
+# or Respawn-style ornate RPG gold-bevel frame for World of Warcraft keys (-RpgFrame).
 function New-KeyIconPng {
     param(
         [string]$Label = '',
         [string]$Symbol = '',
-        [string]$AccentHex = '#60A5FA',
-        [string]$BgHex = '#11141B',
+        [string]$AccentHex = '#F387A1',
+        [string]$BgHex = '#111113',
         [string]$FullBleedLogo = '',
         [string]$LogoPng = '',
         [string]$ExeIcon = '',
         [string]$IctIcon = '',
-        [string]$Badge = ''
+        [string]$Badge = '',
+        [bool]$RpgFrame = $false
     )
     $size = 90
     $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -554,6 +607,13 @@ function New-KeyIconPng {
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+
+    # retamal.xyz v3 design tokens
+    $v3Bg      = Convert-Color '#0A0A0B'
+    $v3Surface = Convert-Color '#111113'
+    $v3Line    = [System.Drawing.Color]::FromArgb(46, 255, 255, 255)
+    $v3Text    = Convert-Color '#F7F8F8'
+    $v3Ink     = Convert-Color '#0A0A0B'
 
     $logoBmp = $null
     $isFull = $false
@@ -575,81 +635,110 @@ function New-KeyIconPng {
 
     if ($logoBmp -ne $null) {
         try {
+            $g.Clear($v3Bg)
+            $tilePath = New-RoundedRectPath 3 3 84 84 14
             if ($isFull) {
-                $g.Clear([System.Drawing.Color]::Black)
-                $g.DrawImage($logoBmp, 0, 0, $size, $size)
-            } else {
-                $g.Clear([System.Drawing.Color]::FromArgb(255, 6, 8, 12))
-                $tilePath = New-RoundedRectPath 3 3 84 84 16
-                $bgBrush = New-Object System.Drawing.SolidBrush((Convert-Color $BgHex))
-                $g.FillPath($bgBrush, $tilePath)
-                $borderPen = New-Object System.Drawing.Pen((Convert-Color $AccentHex 140), 2.0)
+                $st = $g.Save()
+                $g.SetClip($tilePath)
+                $g.DrawImage($logoBmp, 3, 3, 84, 84)
+                $g.Restore($st)
+                $borderPen = New-Object System.Drawing.Pen($v3Line, 1.4)
                 $g.DrawPath($borderPen, $tilePath)
-                $tilePath.Dispose(); $bgBrush.Dispose(); $borderPen.Dispose()
+                $borderPen.Dispose()
+            } else {
+                $bgBrush = New-Object System.Drawing.SolidBrush($v3Surface)
+                $g.FillPath($bgBrush, $tilePath)
+                $borderPen = New-Object System.Drawing.Pen($v3Line, 1.4)
+                $g.DrawPath($borderPen, $tilePath)
+                # Subtle retamal.xyz bottom accent rail
+                $railBrush = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 220))
+                $railPath = New-RoundedRectPath 33 82 24 2.6 1.3
+                $g.FillPath($railBrush, $railPath)
+                $railPath.Dispose(); $railBrush.Dispose(); $bgBrush.Dispose(); $borderPen.Dispose()
 
                 if ($Label) {
-                    $g.DrawImage($logoBmp, 20, 9, 50, 50)
+                    $g.DrawImage($logoBmp, 22, 10, 46, 46)
                     $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
-                    $f = New-Object System.Drawing.Font('Segoe UI Semibold', 11.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-                    $lb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(250, 245, 247, 252))
-                    $g.DrawString($Label, $f, $lb, (New-Object System.Drawing.RectangleF(4, 61, 82, 24)), $sf)
+                    $f = New-Object System.Drawing.Font('Segoe UI Variable Display', 11.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                    $lb = New-Object System.Drawing.SolidBrush($v3Text)
+                    $g.DrawString($Label, $f, $lb, (New-Object System.Drawing.RectangleF(4, 58, 82, 22)), $sf)
                     $f.Dispose(); $lb.Dispose(); $sf.Dispose()
                 } else {
-                    # Big prominent logo!
-                    $g.DrawImage($logoBmp, 11, 11, 68, 68)
+                    $g.DrawImage($logoBmp, 15, 13, 60, 60)
                 }
             }
+            $tilePath.Dispose()
+
             if ($Badge) {
-                $bw = [Math]::Max(30, ($Badge.Length * 8) + 12)
-                $bx = 85 - $bw
-                $bp = New-RoundedRectPath $bx 5 $bw 18 6
+                $bw = [Math]::Max(28, ($Badge.Length * 7.2) + 10)
+                $bx = 84 - $bw
+                $bp = New-RoundedRectPath $bx 6 $bw 16 5
                 $bb = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 245))
                 $g.FillPath($bb, $bp)
-                $bf = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-                $bt = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 12, 16))
+                $bf = New-Object System.Drawing.Font('Cascadia Mono SemiBold', 9.0, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                $bt = New-Object System.Drawing.SolidBrush($v3Ink)
                 $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
-                $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 5, $bw, 18)), $sf)
+                $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 6, $bw, 16)), $sf)
                 $bp.Dispose(); $bb.Dispose(); $bf.Dispose(); $bt.Dispose(); $sf.Dispose()
             }
         } finally {
             $logoBmp.Dispose()
         }
     } else {
-        $bgColor = Convert-Color $BgHex
         $accentColor = Convert-Color $AccentHex
-        $g.Clear([System.Drawing.Color]::FromArgb(255, 6, 8, 12))
+        $g.Clear($v3Bg)
 
-        $tilePath = New-RoundedRectPath 3 3 84 84 16
-        $bgBrush = New-Object System.Drawing.SolidBrush($bgColor)
-        $g.FillPath($bgBrush, $tilePath)
-        $borderPen = New-Object System.Drawing.Pen((Convert-Color $AccentHex 160), 2.2)
-        $g.DrawPath($borderPen, $tilePath)
+        $tilePath = New-RoundedRectPath 3 3 84 84 14
+        if ($RpgFrame) {
+            # Respawn-Icons inspired WoW RPG gold-bevel & obsidian frame
+            $bgBrush = New-Object System.Drawing.SolidBrush((Convert-Color $BgHex))
+            $g.FillPath($bgBrush, $tilePath)
+            $outerGold = New-Object System.Drawing.Pen((Convert-Color '#C89B3C' 220), 2.4)
+            $g.DrawPath($outerGold, $tilePath)
+            $innerPath = New-RoundedRectPath 6.5 6.5 77 77 11
+            $innerPen = New-Object System.Drawing.Pen((Convert-Color $AccentHex 165), 1.3)
+            $g.DrawPath($innerPen, $innerPath)
+            # Corner rivets (gold RPG framing)
+            $rivetB = New-Object System.Drawing.SolidBrush((Convert-Color '#F3D58D' 230))
+            foreach ($pt in @(@(8,8), @(79,8), @(8,79), @(79,79))) { $g.FillEllipse($rivetB, $pt[0], $pt[1], 3, 3) }
+            $outerGold.Dispose(); $innerPen.Dispose(); $innerPath.Dispose(); $rivetB.Dispose(); $bgBrush.Dispose()
+        } else {
+            # retamal.xyz v3 crisp dark surface + hairline border + subtle accent rail
+            $bgBrush = New-Object System.Drawing.SolidBrush($v3Surface)
+            $g.FillPath($bgBrush, $tilePath)
+            $borderPen = New-Object System.Drawing.Pen($v3Line, 1.4)
+            $g.DrawPath($borderPen, $tilePath)
+            $railBrush = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 235))
+            $railPath = New-RoundedRectPath 33 82 24 2.6 1.3
+            $g.FillPath($railBrush, $railPath)
+            $railPath.Dispose(); $railBrush.Dispose(); $bgBrush.Dispose(); $borderPen.Dispose()
+        }
 
         Draw-RichEmblem -g $g -Symbol $Symbol -Color $accentColor
 
         if ($Badge) {
-            $bw = [Math]::Max(26, ($Badge.Length * 7) + 12)
-            $bx = 85 - $bw
-            $bp = New-RoundedRectPath $bx 5 $bw 18 6
+            $bw = [Math]::Max(26, ($Badge.Length * 6.8) + 10)
+            $bx = 83 - $bw
+            $bp = New-RoundedRectPath $bx 6 $bw 16 5
             $bb = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 245))
             $g.FillPath($bb, $bp)
-            $bf = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-            $bt = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 12, 16))
+            $bf = New-Object System.Drawing.Font('Cascadia Mono SemiBold', 8.8, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+            $bt = New-Object System.Drawing.SolidBrush($v3Ink)
             $bsf = New-Object System.Drawing.StringFormat; $bsf.Alignment='Center'; $bsf.LineAlignment='Center'
-            $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 5, $bw, 18)), $bsf)
+            $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 6, $bw, 16)), $bsf)
             $bp.Dispose(); $bb.Dispose(); $bf.Dispose(); $bt.Dispose(); $bsf.Dispose()
         }
 
         if ($Label) {
             $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
-            $labelFontSize = if ($Label.Length -gt 11 -and -not $Label.Contains("`n")) { 10.5 } else { 11.5 }
-            $labelFont = New-Object System.Drawing.Font('Segoe UI Semibold', $labelFontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-            $labelBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(250, 245, 247, 252))
-            $g.DrawString($Label, $labelFont, $labelBrush, (New-Object System.Drawing.RectangleF(4, 54, 82, 31)), $sf)
+            $labelFontSize = if ($Label.Length -gt 11 -and -not $Label.Contains("`n")) { 10.2 } else { 11.2 }
+            $labelFont = New-Object System.Drawing.Font('Segoe UI Variable Display', $labelFontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+            $labelBrush = New-Object System.Drawing.SolidBrush($v3Text)
+            $g.DrawString($Label, $labelFont, $labelBrush, (New-Object System.Drawing.RectangleF(5, 53, 80, 27)), $sf)
             $labelFont.Dispose(); $labelBrush.Dispose(); $sf.Dispose()
         }
 
-        $bgBrush.Dispose(); $borderPen.Dispose(); $tilePath.Dispose()
+        $tilePath.Dispose()
     }
 
     $g.Dispose()
@@ -814,13 +903,14 @@ function New-MacroSpec([string]$seedKey, [hashtable]$def) {
     $png = New-KeyIconPng `
         -Label $(if ($def.ContainsKey('label')) { $def.label } else { $def.name }) `
         -Symbol $(if ($def.symbol) { $def.symbol } else { $def.name.Substring(0, [Math]::Min(2, $def.name.Length)) }) `
-        -AccentHex $(if ($def.accent) { $def.accent } else { '#60A5FA' }) `
-        -BgHex $(if ($def.bg) { $def.bg } else { '#11141B' }) `
+        -AccentHex $(if ($def.accent) { $def.accent } else { '#F387A1' }) `
+        -BgHex $(if ($def.bg) { $def.bg } else { '#111113' }) `
         -FullBleedLogo $(if ($def.fullLogo) { $def.fullLogo } else { '' }) `
         -LogoPng $(if ($def.logoPng) { $def.logoPng } else { '' }) `
         -ExeIcon $(if ($def.exeIcon) { $def.exeIcon } else { '' }) `
         -IctIcon $(if ($def.ictIcon) { $def.ictIcon } else { '' }) `
-        -Badge $(if ($def.badge) { $def.badge } else { '' })
+        -Badge $(if ($def.badge) { $def.badge } else { '' }) `
+        -RpgFrame $(if ($def.rpgFrame) { [bool]$def.rpgFrame } else { $false })
 
     return @{
         MacroId = $macroId
@@ -954,9 +1044,10 @@ $K = @{
     WoW_N       = 'KeyN___403249161___N___win-78#¤%&+?0#¤%&+?403249161#¤%&+?49'
     WoW_P       = 'KeyP___403249161___P___win-80#¤%&+?0#¤%&+?403249161#¤%&+?25'
     WoW_I       = 'KeyI___403249161___I___win-73#¤%&+?0#¤%&+?403249161#¤%&+?23'
+    WoW_ShiftJ  = 'Shift+KeyJ___403249161___Shift+J___win-74#¤%&+?2#¤%&+?403249161#¤%&+?36'
     WoW_NumLock = 'NumLock___403249161___NumLock___win-144#¤%&+?0#¤%&+?403249161#¤%&+?69'
     WoW_PrtScr  = 'PrintScreen___403249161___PrintScreen___win-44#¤%&+?0#¤%&+?403249161#¤%&+?55'
-    # Isolated F13-F21 & Shift+F13-F21 keys for World of Warcraft (ZERO conflict with spells/WASD/chat!)
+    # Isolated F13-F24 & Shift+F13-F21 keys for World of Warcraft (ZERO conflict with spells/WASD/chat!)
     F13         = 'F13___403249161___F13___win-124#¤%&+?0#¤%&+?403249161#¤%&+?100'
     F14         = 'F14___403249161___F14___win-125#¤%&+?0#¤%&+?403249161#¤%&+?101'
     F15         = 'F15___403249161___F15___win-126#¤%&+?0#¤%&+?403249161#¤%&+?102'
@@ -965,6 +1056,9 @@ $K = @{
     F18         = 'F18___403249161___F18___win-129#¤%&+?0#¤%&+?403249161#¤%&+?105'
     F19         = 'F19___403249161___F19___win-130#¤%&+?0#¤%&+?403249161#¤%&+?106'
     F20         = 'F20___403249161___F20___win-131#¤%&+?0#¤%&+?403249161#¤%&+?107'
+    F22         = 'F22___403249161___F22___win-133#¤%&+?0#¤%&+?403249161#¤%&+?109'
+    F23         = 'F23___403249161___F23___win-134#¤%&+?0#¤%&+?403249161#¤%&+?110'
+    F24         = 'F24___403249161___F24___win-135#¤%&+?0#¤%&+?403249161#¤%&+?111'
     ShiftF13    = 'Shift+F13___403249161___Shift+F13___win-124#¤%&+?2#¤%&+?403249161#¤%&+?100'
     ShiftF14    = 'Shift+F14___403249161___Shift+F14___win-125#¤%&+?2#¤%&+?403249161#¤%&+?101'
     ShiftF15    = 'Shift+F15___403249161___Shift+F15___win-126#¤%&+?2#¤%&+?403249161#¤%&+?102'
@@ -1351,59 +1445,73 @@ $AppSpecs = @(
         extraPlugins = @('DefaultWin')
         pages = @(
             @{
-                name = 'Montura & Raid'
+                name = 'Personaje & UI'
                 keys = @(
-                    @{ name = 'Montura';       label = 'Montura';     symbol = 'wow_mount';  accent = '#FBBF24'; bg = '#1B150B'; badge = 'F13'; type = 'key'; key = $K.F13 }
-                    @{ name = 'Ready Check';   label = 'Ready';       symbol = 'wow_ready';  accent = '#22C55E'; bg = '#0D1C13'; badge = 'F14'; type = 'key'; key = $K.F14 }
-                    @{ name = 'Pull 10s';      label = 'Pull 10s';    symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#1B150B'; badge = 'F15'; type = 'key'; key = $K.F15 }
-                    @{ name = 'Reload UI';     label = 'Reload UI';   symbol = 'wow_reload'; accent = '#38BDF8'; bg = '#0E1721'; badge = 'F16'; type = 'key'; key = $K.F16 }
-                    @{ name = 'Obj Calavera';  label = 'Calavera';    symbol = 'wow_skull';  accent = '#F8FAFC'; bg = '#1A1B20'; badge = 'F17'; type = 'key'; key = $K.F17 }
-                    @{ name = 'Obj Cruz';      label = 'Cruz';        symbol = 'wow_cross';  accent = '#EF4444'; bg = '#1F1012'; badge = 'F18'; type = 'key'; key = $K.F18 }
-                    @{ name = 'Obj Luna';      label = 'Luna CC';     symbol = 'wm_moon';    accent = '#93C5FD'; bg = '#101724'; badge = 'F19'; type = 'key'; key = $K.F19 }
-                    @{ name = 'Quitar Marca';  label = 'Sin Marca';   symbol = 'wm_clear';   accent = '#94A3B8'; bg = '#14171E'; badge = 'F20'; type = 'key'; key = $K.F20 }
-                    @{ name = 'Ocultar UI';    label = 'Foto UI';     symbol = 'camera';     accent = '#F472B6'; bg = '#1B1018'; type = 'key'; key = $K.AltZ }
+                    @{ name = 'Montura';       label = 'Montura';     symbol = 'wow_mount';   accent = '#FBBF24'; bg = '#15120C'; badge = 'F13'; rpgFrame = $true; type = 'key'; key = $K.F13 }
+                    @{ name = 'Piedra Hogar';  label = 'Hogar';       symbol = 'wow_hearth';  accent = '#38BDF8'; bg = '#0D141C'; badge = 'F22'; rpgFrame = $true; type = 'key'; key = $K.F22 }
+                    @{ name = 'Mapa';          label = 'Mapa';        symbol = 'wow_map';     accent = '#F59E0B'; bg = '#15120C'; badge = 'M';   rpgFrame = $true; type = 'key'; key = $K.WoW_M }
+                    @{ name = 'Bolsas';        label = 'Bolsas';      symbol = 'wow_bag';     accent = '#D97706'; bg = '#16110B'; badge = 'B';   rpgFrame = $true; type = 'key'; key = $K.WoW_B }
+                    @{ name = 'Personaje';     label = 'Personaje';   symbol = 'wow_shield';  accent = '#60A5FA'; bg = '#0E131D'; badge = 'C';   rpgFrame = $true; type = 'key'; key = $K.WoW_C }
+                    @{ name = 'Talentos';      label = 'Talentos';    symbol = 'wow_talents'; accent = '#C084FC'; bg = '#150F1D'; badge = 'N';   rpgFrame = $true; type = 'key'; key = $K.WoW_N }
+                    @{ name = 'Diario';        label = 'Diario';      symbol = 'wow_book';    accent = '#EAB308'; bg = '#15130B'; badge = 'SJ';  rpgFrame = $true; type = 'key'; key = $K.WoW_ShiftJ }
+                    @{ name = 'Grupo LFG';     label = 'Grupo / M+';  symbol = 'wow_group';   accent = '#43BB8F'; bg = '#0C1713'; badge = 'I';   rpgFrame = $true; type = 'key'; key = $K.WoW_I }
+                    @{ name = 'Ocultar UI';    label = 'Foto UI';     symbol = 'camera';      accent = '#F387A1'; bg = '#181014'; badge = 'AZ';  rpgFrame = $true; type = 'key'; key = $K.AltZ }
+                )
+            },
+            @{
+                name = 'Raid & M+'
+                keys = @(
+                    @{ name = 'Ready Check';   label = 'Ready';       symbol = 'wow_ready';  accent = '#43BB8F'; bg = '#0C1713'; badge = 'F14'; rpgFrame = $true; type = 'key'; key = $K.F14 }
+                    @{ name = 'Pull 10s';      label = 'Pull 10s';    symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#17120A'; badge = 'F15'; rpgFrame = $true; type = 'key'; key = $K.F15 }
+                    @{ name = 'Reload UI';     label = 'Reload UI';   symbol = 'wow_reload'; accent = '#5BB2D1'; bg = '#0D151A'; badge = 'F16'; rpgFrame = $true; type = 'key'; key = $K.F16 }
+                    @{ name = 'Obj Calavera';  label = 'Calavera';    symbol = 'wow_skull';  accent = '#F7F8F8'; bg = '#141417'; badge = 'F17'; rpgFrame = $true; type = 'key'; key = $K.F17 }
+                    @{ name = 'Obj Cruz';      label = 'Cruz';        symbol = 'wow_cross';  accent = '#E5485D'; bg = '#1B0E11'; badge = 'F18'; rpgFrame = $true; type = 'key'; key = $K.F18 }
+                    @{ name = 'Obj Luna';      label = 'Luna CC';     symbol = 'wm_moon';    accent = '#93C5FD'; bg = '#0E1420'; badge = 'F19'; rpgFrame = $true; type = 'key'; key = $K.F19 }
+                    @{ name = 'Quitar Marca';  label = 'Sin Marca';   symbol = 'wm_clear';   accent = '#8B8D93'; bg = '#131316'; badge = 'F20'; rpgFrame = $true; type = 'key'; key = $K.F20 }
+                    @{ name = 'Hero / Lust';   label = 'Hero / BL';   symbol = 'wow_lust';   accent = '#F387A1'; bg = '#1A0F14'; badge = 'F23'; rpgFrame = $true; type = 'key'; key = $K.F23 }
+                    @{ name = 'Pocion / HS';   label = 'Pocion';      symbol = 'wow_potion'; accent = '#E5485D'; bg = '#1B0E11'; badge = 'F24'; rpgFrame = $true; type = 'key'; key = $K.F24 }
                 )
             },
             @{
                 name = 'Suelo (World Markers)'
                 keys = @(
-                    @{ name = 'Suelo Azul';      label = 'Cuadrado';   symbol = 'wm_square';   accent = '#38BDF8'; bg = '#0D1924'; badge = 'WM1'; type = 'key'; key = $K.ShiftF13 }
-                    @{ name = 'Suelo Verde';     label = 'Triangulo';  symbol = 'wm_triangle'; accent = '#22C55E'; bg = '#0D1C13'; badge = 'WM2'; type = 'key'; key = $K.ShiftF14 }
-                    @{ name = 'Suelo Morado';    label = 'Rombo';      symbol = 'wm_diamond';  accent = '#C084FC'; bg = '#191124'; badge = 'WM3'; type = 'key'; key = $K.ShiftF15 }
-                    @{ name = 'Suelo Rojo';      label = 'Cruz';       symbol = 'wow_cross';   accent = '#EF4444'; bg = '#1F1012'; badge = 'WM4'; type = 'key'; key = $K.ShiftF16 }
-                    @{ name = 'Suelo Amarillo';  label = 'Estrella';   symbol = 'wm_star';     accent = '#FACC15'; bg = '#1C180B'; badge = 'WM5'; type = 'key'; key = $K.ShiftF17 }
-                    @{ name = 'Suelo Naranja';   label = 'Circulo';    symbol = 'wm_circle';   accent = '#FB923C'; bg = '#1D140C'; badge = 'WM6'; type = 'key'; key = $K.ShiftF18 }
-                    @{ name = 'Suelo Luna';      label = 'Luna';       symbol = 'wm_moon';     accent = '#93C5FD'; bg = '#101724'; badge = 'WM7'; type = 'key'; key = $K.ShiftF19 }
-                    @{ name = 'Suelo Calavera';  label = 'Calavera';   symbol = 'wow_skull';   accent = '#F8FAFC'; bg = '#1A1B20'; badge = 'WM8'; type = 'key'; key = $K.ShiftF20 }
-                    @{ name = 'Limpiar Suelo';   label = 'Limpiar';    symbol = 'wm_clear';    accent = '#F87171'; bg = '#1E1113'; badge = 'CLR'; type = 'key'; key = $K.ShiftF21 }
+                    @{ name = 'Suelo Azul';      label = 'Cuadrado';   symbol = 'wm_square';   accent = '#38BDF8'; bg = '#0C161F'; badge = 'WM1'; rpgFrame = $true; type = 'key'; key = $K.ShiftF13 }
+                    @{ name = 'Suelo Verde';     label = 'Triangulo';  symbol = 'wm_triangle'; accent = '#43BB8F'; bg = '#0C1713'; badge = 'WM2'; rpgFrame = $true; type = 'key'; key = $K.ShiftF14 }
+                    @{ name = 'Suelo Morado';    label = 'Rombo';      symbol = 'wm_diamond';  accent = '#C084FC'; bg = '#160F1F'; badge = 'WM3'; rpgFrame = $true; type = 'key'; key = $K.ShiftF15 }
+                    @{ name = 'Suelo Rojo';      label = 'Cruz';       symbol = 'wow_cross';   accent = '#E5485D'; bg = '#1B0E11'; badge = 'WM4'; rpgFrame = $true; type = 'key'; key = $K.ShiftF16 }
+                    @{ name = 'Suelo Amarillo';  label = 'Estrella';   symbol = 'wm_star';     accent = '#FACC15'; bg = '#18150A'; badge = 'WM5'; rpgFrame = $true; type = 'key'; key = $K.ShiftF17 }
+                    @{ name = 'Suelo Naranja';   label = 'Circulo';    symbol = 'wm_circle';   accent = '#FB923C'; bg = '#19120B'; badge = 'WM6'; rpgFrame = $true; type = 'key'; key = $K.ShiftF18 }
+                    @{ name = 'Suelo Luna';      label = 'Luna';       symbol = 'wm_moon';     accent = '#93C5FD'; bg = '#0E1420'; badge = 'WM7'; rpgFrame = $true; type = 'key'; key = $K.ShiftF19 }
+                    @{ name = 'Suelo Calavera';  label = 'Calavera';   symbol = 'wow_skull';   accent = '#F7F8F8'; bg = '#141417'; badge = 'WM8'; rpgFrame = $true; type = 'key'; key = $K.ShiftF20 }
+                    @{ name = 'Limpiar Suelo';   label = 'Limpiar';    symbol = 'wm_clear';    accent = '#F387A1'; bg = '#1A0F14'; badge = 'CLR'; rpgFrame = $true; type = 'key'; key = $K.ShiftF21 }
                 )
             },
             @{
                 name = 'Discord & Sound'
                 keys = @(
-                    @{ name = 'Discord Mute';       label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#121426'; type = 'key'; key = $K.CtrlAltF10 }
-                    @{ name = 'Discord Deafen';     label = 'Deafen';      symbol = 'deafen';     accent = '#F59E0B'; bg = '#1A150D'; type = 'key'; key = $K.CtrlAltF11 }
-                    @{ name = 'Discord Hangup';     label = 'Colgar';      symbol = 'hangup';     accent = '#EF4444'; bg = '#1F1012'; type = 'key'; key = $K.CtrlAltF12 }
-                    @{ name = 'Soundboard Overlay'; label = 'Soundboard';  symbol = 'soundboard'; accent = '#38BDF8'; bg = '#0F1824'; type = 'key'; key = $K.CtrlGrave }
-                    @{ name = 'Maricarmen Sound';   label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F472B6'; bg = '#22101C'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
-                    @{ name = 'Sound 2';            label = 'Sound 2';     symbol = 'soundboard'; accent = '#A78BFA'; bg = '#161121'; badge = '2';   type = 'key'; key = $K.CtrlAltF2 }
-                    @{ name = 'Sound 3';            label = 'Sound 3';     symbol = 'soundboard'; accent = '#34D399'; bg = '#0E1B16'; badge = '3';   type = 'key'; key = $K.CtrlAltF3 }
+                    @{ name = 'Discord Mute';       label = 'Mute Mic';    symbol = 'mic';        accent = '#5865F2'; bg = '#111113'; type = 'key'; key = $K.CtrlAltF10 }
+                    @{ name = 'Discord Deafen';     label = 'Deafen';      symbol = 'deafen';     accent = '#F5B74F'; bg = '#111113'; type = 'key'; key = $K.CtrlAltF11 }
+                    @{ name = 'Discord Hangup';     label = 'Colgar';      symbol = 'hangup';     accent = '#E5485D'; bg = '#111113'; type = 'key'; key = $K.CtrlAltF12 }
+                    @{ name = 'Soundboard Overlay'; label = 'Soundboard';  symbol = 'soundboard'; accent = '#5BB2D1'; bg = '#111113'; type = 'key'; key = $K.CtrlGrave }
+                    @{ name = 'Maricarmen Sound';   label = 'Maricarmen!'; symbol = 'maricarmen'; accent = '#F387A1'; bg = '#111113'; badge = 'SFX'; type = 'key'; key = $K.CtrlAltF1 }
+                    @{ name = 'Sound 2';            label = 'Sound 2';     symbol = 'soundboard'; accent = '#8E81E9'; bg = '#111113'; badge = '2';   type = 'key'; key = $K.CtrlAltF2 }
+                    @{ name = 'Sound 3';            label = 'Sound 3';     symbol = 'soundboard'; accent = '#43BB8F'; bg = '#111113'; badge = '3';   type = 'key'; key = $K.CtrlAltF3 }
                     @{ name = 'Play Pause';         nativeRef = '$DefaultWin___MediaPlayPause' }
-                    @{ name = 'Open Discord';       label = '';            logoPng = $WL.Discord; accent = '#5865F2'; bg = '#121426'; type = 'app'; exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
+                    @{ name = 'Open Discord';       label = '';            logoPng = $WL.Discord; accent = '#5865F2'; bg = '#111113'; type = 'app'; exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
                 )
             },
             @{
                 name = 'Tools & Web'
                 keys = @(
                     @{ name = 'Wowhead';      label = '';           fullLogo = $WL.Wowhead;      type = 'url'; url = 'https://www.wowhead.com' }
-                    @{ name = 'Raider.IO';    label = '';           logoPng  = $WL.RaiderIO;     accent = '#F59E0B'; bg = '#121216'; type = 'url'; url = 'https://raider.io' }
-                    @{ name = 'WarcraftLogs'; label = '';           logoPng  = $WL.WarcraftLogs; accent = '#94A3B8'; bg = '#12161F'; type = 'url'; url = 'https://www.warcraftlogs.com' }
-                    @{ name = 'Murlok.io';    label = '';           logoPng  = $WL.Murlok;       accent = '#34D399'; bg = '#0E1A16'; type = 'url'; url = 'https://murlok.io' }
+                    @{ name = 'Raider.IO';    label = '';           logoPng  = $WL.RaiderIO;     accent = '#F5B74F'; bg = '#111113'; type = 'url'; url = 'https://raider.io' }
+                    @{ name = 'WarcraftLogs'; label = '';           logoPng  = $WL.WarcraftLogs; accent = '#8B8D93'; bg = '#111113'; type = 'url'; url = 'https://www.warcraftlogs.com' }
+                    @{ name = 'Murlok.io';    label = '';           logoPng  = $WL.Murlok;       accent = '#43BB8F'; bg = '#111113'; type = 'url'; url = 'https://murlok.io' }
                     @{ name = 'Raidbots';     label = '';           fullLogo = $WL.Raidbots;     type = 'url'; url = 'https://www.raidbots.com' }
-                    @{ name = 'CurseForge';   label = '';           exeIcon  = $EXE.CurseForge;  accent = '#F97316'; bg = '#18120E'; type = 'app'; exe = $EXE.CurseForge; workDir = (Split-Path -Parent $EXE.CurseForge) }
+                    @{ name = 'CurseForge';   label = '';           exeIcon  = $EXE.CurseForge;  accent = '#F97316'; bg = '#111113'; type = 'app'; exe = $EXE.CurseForge; workDir = (Split-Path -Parent $EXE.CurseForge) }
                     $HomeAction
                     @{ name = 'Mute Vol';     nativeRef = '$DefaultWin___ResetVolume' }
-                    @{ name = 'Clip NVIDIA';  label = '';           logoPng  = $WL.Nvidia;       accent = '#22C55E'; bg = '#0E1912'; badge = 'CLIP'; type = 'key'; key = $K.AltF10 }
+                    @{ name = 'Clip NVIDIA';  label = '';           logoPng  = $WL.Nvidia;       accent = '#43BB8F'; bg = '#111113'; badge = 'CLIP'; type = 'key'; key = $K.AltF10 }
                 )
             }
         )

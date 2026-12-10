@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+.idea/
+*.lplug4
+.DS_Store
+.local/
+.nuget/

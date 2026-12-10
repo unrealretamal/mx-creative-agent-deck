@@ -1,0 +1,29 @@
+# AgentPad
+
+> AgentPad is an open-source (MIT) Logi Options+ plugin, MCP server, and CLI that turns a Logitech MX Creative Keypad (9 LCD keys) and optional MX Creative Dialpad into a live status board, physical A/B/C prompt pad, terminal switcher, and idle app launchpad for AI coding agents on macOS and Windows.
+
+AgentPad gives each concurrent coding agent session and sub-agent (Claude Code, OpenAI Codex CLI, Google Antigravity CLI `agy`, Gemini CLI, GitHub Copilot CLI, Cursor, Aider, or custom MCP/CLI agents) its own dedicated LCD key. Visual animations encode live telemetry: a campfire scales with tool-call velocity (with optional `0-100%` progress bars), George the Scottish Straight naps on permission prompts and wakes up if left waiting over 2 minutes (and pops up across all 9 keys or chases yarn with his friend Willow the Scottish Fold when busy agents warm up your laptop), green sparkles mark completion, and pressing a key focuses that agent's exact terminal tab or window. Agents can also ask multiple-choice questions (`A-G` with `REC` recommended badges) straight on the keypad via MCP (`agentpad_ask`, `agentpad_confirm`) or CLI (`agentpad ask`, `agentpad confirm`), and read physical MX Creative Dialpad steering dials (`mode`: `plan` | `careful` | `standard` | `autopilot`; `effort`: `fast` | `balanced` | `deep` | `max`).
+
+- Repository: https://github.com/rickcrawford/agentpad
+- Releases (macOS & Windows, no .NET SDK required): https://github.com/rickcrawford/agentpad/releases/latest
+- Compatible Hardware: [Logitech MX Creative Keypad](https://link.amazon/B014U7a9g) (affiliate link), MX Creative Console (Keypad + Dialpad), Loupedeck Live / CT
+- License: MIT
+
+## Core Capabilities
+
+- **One-line auto-install, clean upgrade & uninstall, and Marketplace support:** `curl -fsSL https://raw.githubusercontent.com/rickcrawford/agentpad/main/install.sh | bash` (macOS) and `irm https://raw.githubusercontent.com/rickcrawford/agentpad/main/install.ps1 | iex` (Windows) verify SHA-256 release checksums, install hooks/CLI/MCP, save `.lplug4` and `.lp5` profiles into `Downloads/AgentPad`, unload any older plugin version, launch Logi Options+, and open `AgentPad.lplug4` (`uninstall.sh` / `uninstall.ps1` remove everything cleanly). In Logi Options+, drag a single `AgentPad Workspace (all 9 keys)` button onto any key, or import `Downloads/AgentPad/AgentPad-Keypad.lp5` and `AgentPad-Dialpad.lp5` via `+ > Import Profile`.
+- **Page 2 Controls & automatic George/Willow shows:** Page 2 gives detailed status and 4-step segmented meters for `Waiting`, `Accept REC`, `Clear Done`, `Autonomy` (`plan`, `careful`, `standard`, `autopilot`), `Effort` (`fast`, `balanced`, `deep`, `max`), `Idle Cats` (`idleShows` when your computer sits idle), `Motion` (`FPS` / `Calm`), and `Hooks+MCP` setup. Giant George randomly visits while jobs are running, and George & Willow bound across the three buttons of whichever row a job finishes in.
+- **Zero-config lifecycle hooks:** `scripts/install.sh` (macOS, supports `--with-mcp`) and `scripts/install.ps1` (Windows, supports `-WithMcp`) configure silent, atomic hooks for Claude Code, Codex CLI, Antigravity CLI (`agy`), and Gemini CLI.
+- **Built-in stdio MCP server (`agentpad mcp`):** Exposes `agentpad_ask`, `agentpad_confirm`, `agentpad_status`, `agentpad_get_steering`, and `agentpad_list_agents` plus `agentpad://steering` and `agentpad://board` resources with zero third-party dependencies.
+- **Interactive 9-key Question Deck:** Renders question context on Key 1, options `A..G` on Keys 2..8 (highlighting the recommended option with `REC`), and *Type in terminal* on Key 9.
+- **MX Creative Dialpad controls (opt-in):** Large Context Dial scrubs across active agents or question choices `A..G`; Horizontal Roller adjusts agent `effort`, `autonomy mode`, or keypad `calm/fps`; tactile corner buttons confirm choices or accept the recommended option in one press.
+- **Idle Launchpad:** Populates all 9 LCD keys with vector icons for `claude`, `agy`, `codex`, `copilot`, `gemini`, `cursor`, `vscode`, `iterm`/`wt`/`ghostty`/`warp`, and `terminal`/`pwsh` when no agents are active.
+
+## Documentation & Key Files
+
+- [README.md](https://raw.githubusercontent.com/rickcrawford/agentpad/main/README.md): Overview, hardware modes, macOS & Windows setup, Dialpad mapping, MCP server, and CLI guide.
+- [AGENTS.md](https://raw.githubusercontent.com/rickcrawford/agentpad/main/AGENTS.md): Instructions for agents using AgentPad (MCP/CLI) and agents contributing to this repository.
+- [docs/AGENT_INSTRUCTIONS.md](https://raw.githubusercontent.com/rickcrawford/agentpad/main/docs/AGENT_INSTRUCTIONS.md): Copy-paste prompt block, CLI flags, and `~/.agentboard/` file formats.
+- [hooks/agentpad-mcp.py](https://raw.githubusercontent.com/rickcrawford/agentpad/main/hooks/agentpad-mcp.py): Zero-dependency Python 3 stdio MCP server.
+- [hooks/agentpad](https://raw.githubusercontent.com/rickcrawford/agentpad/main/hooks/agentpad): POSIX CLI (`working`, `ask`, `confirm`, `mode`, `run`, `mcp`, `mcp-config`).
+- [hooks/agentpad.ps1](https://raw.githubusercontent.com/rickcrawford/agentpad/main/hooks/agentpad.ps1): Windows PowerShell CLI.

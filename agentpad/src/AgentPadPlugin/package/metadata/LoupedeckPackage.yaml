@@ -1,0 +1,37 @@
+# Package type. Must be plugin4 for plugins.
+type: plugin4
+
+name: AgentPad
+displayName: AgentPad
+description: Nine live keys for your coding agents and sub-agents (Claude Code, Codex, Antigravity, Cursor, OpenCode, Gemini CLI) — customized with the retamal.xyz v3 Signal Pink theme.
+
+pluginFileName: AgentPadPlugin.dll
+version: 0.1.9
+author: Rick Crawford (retamal.xyz v3 theme by Diego Ramos Retamal)
+copyright: Copyright © 2026 Rick Crawford
+homePageUrl: https://github.com/rickcrawford/agentpad
+supportPageUrl: https://github.com/rickcrawford/agentpad/issues
+moreContentUrl: https://github.com/rickcrawford/agentpad#readme
+
+pluginFolderWin: bin
+pluginFolderMac: bin
+
+icon16x16: Icon16x16.png
+icon32x32: Icon32x32.png
+icon48x48: Icon48x48.png
+icon256x256: Icon256x256.png
+
+supportedDevices:
+    # MX Creative Keypad (9 LCD keys) and MX Creative Dialpad.
+    - LogitechCreativeFamily
+    # Loupedeck CT / Live / Live S and Razer Stream Controllers also have LCD keys.
+    - LoupedeckCtFamily
+
+pluginCapabilities:
+    # Universal plugin: not tied to one app, so it works on every Options+ profile you add it to.
+    - HasNoApplication
+
+minimumLoupedeckVersion: 6.4
+
+license: MIT
+licenseUrl: https://opensource.org/licenses/MIT

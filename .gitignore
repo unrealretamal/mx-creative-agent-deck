@@ -1,5 +1,12 @@
 .cache/
 stage/
+agentpad/bin/
+agentpad/src/**/bin/
+agentpad/src/**/obj/
+agentpad/tests/**/bin/
+agentpad/tests/**/obj/
+agentpad/tools/**/bin/
+agentpad/tools/**/obj/
 *.bak
 *.log
 .DS_Store

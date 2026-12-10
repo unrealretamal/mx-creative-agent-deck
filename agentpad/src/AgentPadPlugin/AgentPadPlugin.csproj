@@ -1,0 +1,99 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    AgentPad plugin for the Logi Plugin Service (MX Creative Keypad).
+    • Local dev (Logi Options+ 6.4+ installed):   dotnet build -c Release
+      Links the build into Logi Plugin Service and hot-reloads it.
+    • CI / machines without Logi Options+:        dotnet build -c Release
+      Automatically falls back to Logitech's official LogiPluginApi NuGet package.
+    • Offline compile check without SDK or NuGet: dotnet build -p:StubPluginApi=true
+  -->
+
+  <PropertyGroup>
+    <TargetFramework Condition="'$(AgentPadTargetFramework)' == ''">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(AgentPadTargetFramework)' != ''">$(AgentPadTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Loupedeck.AgentPadPlugin</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+
+    <PluginApiDir Condition="$(OS) == 'Windows_NT'">C:\Program Files\Logi\LogiPluginService\</PluginApiDir>
+    <PluginApiDir Condition="$(OS) != 'Windows_NT'">/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/</PluginApiDir>
+    <HasLocalPluginApi>false</HasLocalPluginApi>
+    <HasLocalPluginApi Condition="Exists('$(PluginApiDir)PluginApi.dll')">true</HasLocalPluginApi>
+
+    <UseNuGetPluginApi Condition="'$(UseNuGetPluginApi)' == '' And '$(StubPluginApi)' != 'true' And '$(HasLocalPluginApi)' != 'true'">true</UseNuGetPluginApi>
+
+    <PluginDir Condition="$(OS) == 'Windows_NT'">$(LocalAppData)\Logi\LogiPluginService\Plugins\</PluginDir>
+    <PluginDir Condition="$(OS) != 'Windows_NT'">~/Library/Application\ Support/Logi/LogiPluginService/Plugins/</PluginDir>
+
+    <BaseOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\bin\'))</BaseOutputPath>
+    <PackageOutDir>$(BaseOutputPath)$(Configuration)/</PackageOutDir>
+    <OutputPath>$(PackageOutDir)bin/</OutputPath>
+
+    <PluginShortName>AgentPad</PluginShortName>
+    <SkipPluginLink Condition="'$(SkipPluginLink)' == '' And ('$(StubPluginApi)' == 'true' Or '$(UseNuGetPluginApi)' == 'true' Or '$(CI)' == 'true')">true</SkipPluginLink>
+  </PropertyGroup>
+
+  <!-- The shared core (state, board, renderer) is compiled straight in: one DLL, no extra dependencies. -->
+  <ItemGroup>
+    <Compile Include="..\AgentPad.Core\**\*.cs" Exclude="..\AgentPad.Core\obj\**;..\AgentPad.Core\bin\**" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Embedded hooks, CLI, MCP server, and .lp5 profiles for standalone Logi Marketplace installs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\hooks\agent-status" LogicalName="AgentPad.Embedded.agent-status" />
+    <EmbeddedResource Include="..\..\hooks\agentpad" LogicalName="AgentPad.Embedded.agentpad" />
+    <EmbeddedResource Include="..\..\hooks\agentpad-mcp.py" LogicalName="AgentPad.Embedded.agentpad-mcp.py" />
+    <EmbeddedResource Include="..\..\hooks\agent-status.ps1" LogicalName="AgentPad.Embedded.agent-status.ps1" />
+    <EmbeddedResource Include="..\..\hooks\agentpad.ps1" LogicalName="AgentPad.Embedded.agentpad.ps1" />
+    <EmbeddedResource Include="..\..\hooks\agentpad.cmd" LogicalName="AgentPad.Embedded.agentpad.cmd" />
+    <EmbeddedResource Include="..\..\profiles\AgentPad-Keypad.lp5" LogicalName="AgentPad.Embedded.AgentPad-Keypad.lp5" Condition="Exists('..\..\profiles\AgentPad-Keypad.lp5')" />
+    <EmbeddedResource Include="..\..\profiles\AgentPad-Dialpad.lp5" LogicalName="AgentPad.Embedded.AgentPad-Dialpad.lp5" Condition="Exists('..\..\profiles\AgentPad-Dialpad.lp5')" />
+    <EmbeddedResource Include="package\metadata\Icon16x16.png" LogicalName="AgentPad.Embedded.Icon16x16.png" />
+    <EmbeddedResource Include="package\metadata\Icon32x32.png" LogicalName="AgentPad.Embedded.Icon32x32.png" />
+    <EmbeddedResource Include="package\metadata\Icon48x48.png" LogicalName="AgentPad.Embedded.Icon48x48.png" />
+    <EmbeddedResource Include="package\metadata\Icon256x256.png" LogicalName="AgentPad.Embedded.Icon256x256.png" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(StubPluginApi)' != 'true' And '$(UseNuGetPluginApi)' != 'true'">
+    <Reference Include="PluginApi">
+      <HintPath>$(PluginApiDir)PluginApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseNuGetPluginApi)' == 'true'">
+    <PackageReference Include="LogiPluginApi" Version="6.4.*" PrivateAssets="all" ExcludeAssets="runtime;native" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(StubPluginApi)' == 'true'">
+    <ProjectReference Include="..\..\tools\PluginApiStub\PluginApiStub.csproj" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyPackage" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <PackageFiles Include="package\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageOutDir)%(RecursiveDir)" />
+  </Target>
+
+  <!-- Dev loop: point the Logi Plugin Service at this build and hot-reload it. -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SkipPluginLink)' != 'true'">
+    <Exec Condition="$(OS) == 'Windows_NT'" Command="echo $(BaseOutputPath)$(Configuration)\ &gt; &quot;$(PluginDir)$(PluginShortName).link&quot;" />
+    <Exec Condition="$(OS) != 'Windows_NT'" Command="mkdir -p $(PluginDir) &amp;&amp; echo $(BaseOutputPath)$(Configuration)/ &gt; $(PluginDir)$(PluginShortName).link" />
+    <Message Text="Linked plugin: $(PluginDir)$(PluginShortName).link" Importance="High" />
+    <Exec Condition="$(OS) == 'Windows_NT'" Command="start loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" />
+    <Exec Condition="$(OS) != 'Windows_NT'" Command="open loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="PluginClean" AfterTargets="CoreClean" Condition="'$(SkipPluginLink)' != 'true'">
+    <Delete Condition="$(OS) == 'Windows_NT'" Files="$(PluginDir)$(PluginShortName).link;$(PluginDir)$(ProjectName).link" />
+    <Exec Condition="$(OS) != 'Windows_NT'" Command="rm -f $(PluginDir)$(PluginShortName).link $(PluginDir)$(ProjectName).link" />
+    <RemoveDir Directories="$(PackageOutDir)" />
+  </Target>
+
+</Project>

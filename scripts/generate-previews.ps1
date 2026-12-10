@@ -25,23 +25,27 @@ function Render-PlaceholderTile([string]$title, [string]$sub, [string]$accentHex
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-    $g.Clear([System.Drawing.Color]::FromArgb(255, 16, 18, 24))
+    $g.Clear([System.Drawing.Color]::FromArgb(255, 10, 10, 11))
     $accent = [System.Drawing.ColorTranslator]::FromHtml($accentHex)
-    $path = New-RoundedRectPath 4 4 82 82 14
-    $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 24, 28, 38))
-    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, $accent.R, $accent.G, $accent.B), 2.5)
+    $path = New-RoundedRectPath 3 3 84 84 14
+    $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 17, 17, 19))
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(46, 255, 255, 255), 1.4)
     $g.FillPath($bgBrush, $path)
     $g.DrawPath($pen, $path)
+    $rail = New-RoundedRectPath 33 82 24 2.6 1.3
+    $railB = New-Object System.Drawing.SolidBrush($accent)
+    $g.FillPath($railB, $rail)
+    $railB.Dispose(); $rail.Dispose()
 
     $sf = New-Object System.Drawing.StringFormat
     $sf.Alignment = [System.Drawing.StringAlignment]::Center
     $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
-    $f1 = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $f2 = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $f1 = New-Object System.Drawing.Font('Cascadia Mono SemiBold', 10.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $f2 = New-Object System.Drawing.Font('Segoe UI Variable Display', 10, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $b1 = New-Object System.Drawing.SolidBrush($accent)
-    $b2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(235, 226, 232, 240))
-    $g.DrawString($title, $f1, $b1, (New-Object System.Drawing.RectangleF(6, 16, 78, 30)), $sf)
-    $g.DrawString($sub, $f2, $b2, (New-Object System.Drawing.RectangleF(6, 46, 78, 28)), $sf)
+    $b2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 247, 248, 248))
+    $g.DrawString($title, $f1, $b1, (New-Object System.Drawing.RectangleF(6, 18, 78, 28)), $sf)
+    $g.DrawString($sub, $f2, $b2, (New-Object System.Drawing.RectangleF(6, 46, 78, 26)), $sf)
     $b1.Dispose(); $b2.Dispose(); $f1.Dispose(); $f2.Dispose(); $sf.Dispose()
     $pen.Dispose(); $bgBrush.Dispose(); $path.Dispose(); $g.Dispose()
     return $bmp
@@ -53,7 +57,7 @@ $NativeLabels = @{
     '$DefaultWin___WindowsScreenshot' = @('WIN', 'Screenshot', '#38BDF8')
     '$DefaultWin___WindowsExplorer' = @('WIN', 'Explorer', '#FBBF24')
     '$DefaultWin___ResetVolume' = @('AUDIO', 'Mute Vol', '#F87171')
-    '$AgentPad___#DynamicFolder___DynamicFolder#Loupedeck.AgentPadPlugin.AgentPadWorkspaceFolder' = @('LIVE', 'AgentPad', '#38BDF8')
+    '$AgentPad___#DynamicFolder___DynamicFolder#Loupedeck.AgentPadPlugin.AgentPadWorkspaceFolder' = @('LIVE', 'AgentPad', '#F387A1')
     '$Cursor___#DynamicFolder___DynamicFolder#Loupedeck.CursorPlugin.AgentsDynamicFolder' = @('LIVE', 'Cursor Agents', '#22D3EE')
     '$Cursor___Loupedeck.CursorPlugin.NewSessionCommand' = @('NEW', 'Session', '#38BDF8')
     '$Cursor___Loupedeck.CursorPlugin.NewVoiceSessionCommand' = @('VOICE', 'Session', '#F472B6')
@@ -75,22 +79,25 @@ function Render-DeckPreview([string]$profileDir, [int]$pageIndex, [string]$title
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-    $g.Clear([System.Drawing.Color]::FromArgb(255, 11, 13, 18))
+    $g.Clear([System.Drawing.Color]::FromArgb(255, 10, 10, 11))
 
-    # Hardware chassis frame
-    $chassis = New-RoundedRectPath 12 12 ($W - 24) ($H - 24) 24
-    $chBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 22, 25, 34))
-    $chPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 48, 54, 70), 2)
+    # Hardware chassis frame (retamal.xyz v3 — #111113 surface + hairline #27272B border)
+    $chassis = New-RoundedRectPath 12 12 ($W - 24) ($H - 24) 22
+    $chBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 17, 17, 19))
+    $chPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(46, 255, 255, 255), 1.5)
     $g.FillPath($chBrush, $chassis)
     $g.DrawPath($chPen, $chassis)
 
-    # Header bar
-    $titleFont = New-Object System.Drawing.Font('Segoe UI', 14, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $subFont = New-Object System.Drawing.Font('Segoe UI', 10.5, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    $titleBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 241, 245, 249))
-    $subBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 148, 163, 184))
-    $g.DrawString($title, $titleFont, $titleBrush, 28, 26)
-    $g.DrawString("MX Creative Keypad  •  3x3 LCD Deck", $subFont, $subBrush, 28, 46)
+    # Header bar (Signal Pink dot + Geist-style display & mono)
+    $dotBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 243, 135, 161))
+    $g.FillEllipse($dotBrush, 28, 30, 8, 8)
+    $dotBrush.Dispose()
+    $titleFont = New-Object System.Drawing.Font('Segoe UI Variable Display', 13.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $subFont = New-Object System.Drawing.Font('Cascadia Mono', 9.5, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $titleBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 247, 248, 248))
+    $subBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 139, 141, 147))
+    $g.DrawString($title, $titleFont, $titleBrush, 42, 25)
+    $g.DrawString("RETAMAL.XYZ V3  ·  MX CREATIVE KEYPAD", $subFont, $subBrush, 28, 46)
 
     # 3x3 key grid
     $tileSize = 90; $gap = 14
@@ -149,14 +156,15 @@ $wowProf = (Get-ChildItem "$StageDir\Applications\Wow\Profiles" -Directory | Sel
 $curProf = (Get-ChildItem "$StageDir\Applications\Cursor\Profiles" -Directory | Select-Object -First 1).FullName
 $disProf = (Get-ChildItem "$StageDir\Applications\Discord\Profiles" -Directory | Select-Object -First 1).FullName
 
-Render-DeckPreview $defProf 0 "Page 1 — General Launcher"     (Join-Path $OutDir 'general-page1.png')
-Render-DeckPreview $defProf 1 "Page 2 — AI Coding Agents"     (Join-Path $OutDir 'agents-page2.png')
-Render-DeckPreview $defProf 2 "Page 3 — Gaming & Discord"     (Join-Path $OutDir 'gaming-page3.png')
-Render-DeckPreview $wowProf 0 "WoW — Montura & Raid (F13-F20)" (Join-Path $OutDir 'wow-raid.png')
-Render-DeckPreview $wowProf 1 "WoW — Suelo / World Markers"    (Join-Path $OutDir 'wow-world-markers.png')
-Render-DeckPreview $wowProf 2 "WoW — Discord & Soundboard"     (Join-Path $OutDir 'wow-discord.png')
-Render-DeckPreview $wowProf 3 "WoW — Tools & Web"              (Join-Path $OutDir 'wow-tools.png')
-Render-DeckPreview $disProf 0 "Discord — Voz & Call"          (Join-Path $OutDir 'discord-call.png')
-Render-DeckPreview $disProf 1 "Discord — Soundboard"          (Join-Path $OutDir 'discord-soundboard.png')
-Render-DeckPreview $curProf 2 "Cursor — Git & PR Macros"      (Join-Path $OutDir 'cursor-git.png')
-Render-DeckPreview $curProf 3 "Cursor — Live Agent Controls"  (Join-Path $OutDir 'cursor-live.png')
+Render-DeckPreview $defProf 0 "Page 1 — General Launcher"       (Join-Path $OutDir 'general-page1.png')
+Render-DeckPreview $defProf 1 "Page 2 — AI Coding Agents"       (Join-Path $OutDir 'agents-page2.png')
+Render-DeckPreview $defProf 2 "Page 3 — Gaming & Discord"       (Join-Path $OutDir 'gaming-page3.png')
+Render-DeckPreview $wowProf 0 "WoW — Personaje & UI (RPG)"      (Join-Path $OutDir 'wow-character.png')
+Render-DeckPreview $wowProf 1 "WoW — Raid & M+ (F14-F24)"       (Join-Path $OutDir 'wow-raid.png')
+Render-DeckPreview $wowProf 2 "WoW — Suelo / World Markers"     (Join-Path $OutDir 'wow-world-markers.png')
+Render-DeckPreview $wowProf 3 "WoW — Discord & Soundboard"      (Join-Path $OutDir 'wow-discord.png')
+Render-DeckPreview $wowProf 4 "WoW — Tools & Web"               (Join-Path $OutDir 'wow-tools.png')
+Render-DeckPreview $disProf 0 "Discord — Voz & Call"            (Join-Path $OutDir 'discord-call.png')
+Render-DeckPreview $disProf 1 "Discord — Soundboard"            (Join-Path $OutDir 'discord-soundboard.png')
+Render-DeckPreview $curProf 2 "Cursor — Git & PR Macros"        (Join-Path $OutDir 'cursor-git.png')
+Render-DeckPreview $curProf 3 "Cursor — Live Agent Controls"    (Join-Path $OutDir 'cursor-live.png')
