@@ -33,7 +33,7 @@ namespace AgentPad.Core
         public static readonly String[] DefaultIds =
         {
             "claude", "agy", "codex",
-            "copilot", "gemini", "cursor",
+            "copilot", "opencode", "cursor",
             "vscode", "iterm", "terminal",
         };
 

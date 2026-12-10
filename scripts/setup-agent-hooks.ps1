@@ -138,7 +138,7 @@ if (-not $SkipMcp -and (Test-Path $AgentPadPs1) -and (Get-Command node -ErrorAct
     $mcpJs = @'
 const fs = require("fs");
 const home = process.env.USERPROFILE;
-const ap = process.argv[1];
+const ap = process.argv[2];
 const entry = {
   command: "powershell.exe",
   args: ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ap, "mcp"]

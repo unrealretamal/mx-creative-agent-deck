@@ -631,7 +631,7 @@ namespace AgentPad.Tests
             b.Update(Array.Empty<AgentRecord>(), 1000, launchers);
             Assert(b.Tiles.All(t => t.Kind == TileKind.Launcher), "all 9 keys are launchers when empty");
             var ids = b.Tiles.Select(t => t.Launcher.Id).ToArray();
-            Assert(String.Join(",", ids) == "claude,agy,codex,copilot,gemini,cursor,vscode,iterm,terminal", "default order: " + String.Join(",", ids));
+            Assert(String.Join(",", ids) == "claude,agy,codex,copilot,opencode,cursor,vscode,iterm,terminal", "default order: " + String.Join(",", ids));
 
             // A newly started session (even in idle SessionStart state) exits the launchpad immediately.
             b.Update(new[] { A("s1", AgentState.Idle, ts: 1000, since: 1000) }, 1005, launchers);
