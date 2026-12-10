@@ -1,0 +1,7 @@
+## Interface: 120107, 120105, 120100, 120005, 120001, 120000
+## Title: MX Creative Deck
+## Notes: Zero-conflict WoW keybindings for Logitech MX Creative Keypad (Mount, Hearthstone, Ready Check, Pull 10s, Reload, Raid/World Markers, Hero/BL, Potion).
+## Author: Diego Ramos Retamal
+## Version: 1.0.0
+
+MXCreativeDeck.lua

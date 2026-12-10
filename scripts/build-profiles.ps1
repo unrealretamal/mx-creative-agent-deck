@@ -1,4 +1,4 @@
-# Portable Generator (v4) for Logitech MX Creative Keypad (Loupedeck70) on Windows:
+﻿# Portable Generator (v4) for Logitech MX Creative Keypad (Loupedeck70) on Windows:
 # - Real high-res logos everywhere (auto-fetched web logos + EXE icons + optional custom icon overrides)
 # - Rich full-color WoW RPG & Raid Marker emblems (authentic Skull, Red Cross, Ready Check, Pull 10s, etc.)
 # - Fixed WoW Raid slash commands (useClipboard=false + Windows hardware scan codes + chat timing)
@@ -1039,27 +1039,27 @@ $K = @{
     WoW_ShiftJ  = "Shift+KeyJ___403249161___Shift+J___win-74${SEP}2${SEP}403249161${SEP}36"
     WoW_NumLock = "NumLock___403249161___NumLock___win-144${SEP}0${SEP}403249161${SEP}69"
     WoW_PrtScr  = "PrintScreen___403249161___PrintScreen___win-44${SEP}0${SEP}403249161${SEP}55"
-    # Isolated F13-F24 & Shift+F13-F21 keys for World of Warcraft (ZERO conflict with spells/WASD/chat!)
-    F13         = "F13___403249161___F13___win-124${SEP}0${SEP}403249161${SEP}100"
-    F14         = "F14___403249161___F14___win-125${SEP}0${SEP}403249161${SEP}101"
-    F15         = "F15___403249161___F15___win-126${SEP}0${SEP}403249161${SEP}102"
-    F16         = "F16___403249161___F16___win-127${SEP}0${SEP}403249161${SEP}103"
-    F17         = "F17___403249161___F17___win-128${SEP}0${SEP}403249161${SEP}104"
-    F18         = "F18___403249161___F18___win-129${SEP}0${SEP}403249161${SEP}105"
-    F19         = "F19___403249161___F19___win-130${SEP}0${SEP}403249161${SEP}106"
-    F20         = "F20___403249161___F20___win-131${SEP}0${SEP}403249161${SEP}107"
-    F22         = "F22___403249161___F22___win-133${SEP}0${SEP}403249161${SEP}109"
-    F23         = "F23___403249161___F23___win-134${SEP}0${SEP}403249161${SEP}110"
-    F24         = "F24___403249161___F24___win-135${SEP}0${SEP}403249161${SEP}111"
-    ShiftF13    = "Shift+F13___403249161___Shift+F13___win-124${SEP}2${SEP}403249161${SEP}100"
-    ShiftF14    = "Shift+F14___403249161___Shift+F14___win-125${SEP}2${SEP}403249161${SEP}101"
-    ShiftF15    = "Shift+F15___403249161___Shift+F15___win-126${SEP}2${SEP}403249161${SEP}102"
-    ShiftF16    = "Shift+F16___403249161___Shift+F16___win-127${SEP}2${SEP}403249161${SEP}103"
-    ShiftF17    = "Shift+F17___403249161___Shift+F17___win-128${SEP}2${SEP}403249161${SEP}104"
-    ShiftF18    = "Shift+F18___403249161___Shift+F18___win-129${SEP}2${SEP}403249161${SEP}105"
-    ShiftF19    = "Shift+F19___403249161___Shift+F19___win-130${SEP}2${SEP}403249161${SEP}106"
-    ShiftF20    = "Shift+F20___403249161___Shift+F20___win-131${SEP}2${SEP}403249161${SEP}107"
-    ShiftF21    = "Shift+F21___403249161___Shift+F21___win-132${SEP}2${SEP}403249161${SEP}108"
+    # Native WoW-compatible Ctrl+Alt+Shift keys (WoW on Windows drops F13-F24 natively; paired with MXCreativeDeck addon!)
+    WoW_CAS1    = 'ControlOrCommand+AltOrOption+Shift+Digit1___67699721___Ctrl+Alt+Shift+1___'
+    WoW_CAS2    = 'ControlOrCommand+AltOrOption+Shift+Digit2___67699721___Ctrl+Alt+Shift+2___'
+    WoW_CAS3    = 'ControlOrCommand+AltOrOption+Shift+Digit3___67699721___Ctrl+Alt+Shift+3___'
+    WoW_CAS4    = 'ControlOrCommand+AltOrOption+Shift+Digit4___67699721___Ctrl+Alt+Shift+4___'
+    WoW_CAS5    = 'ControlOrCommand+AltOrOption+Shift+Digit5___67699721___Ctrl+Alt+Shift+5___'
+    WoW_CAS6    = 'ControlOrCommand+AltOrOption+Shift+Digit6___67699721___Ctrl+Alt+Shift+6___'
+    WoW_CAS7    = 'ControlOrCommand+AltOrOption+Shift+Digit7___67699721___Ctrl+Alt+Shift+7___'
+    WoW_CAS8    = 'ControlOrCommand+AltOrOption+Shift+Digit8___67699721___Ctrl+Alt+Shift+8___'
+    WoW_CAS9    = 'ControlOrCommand+AltOrOption+Shift+Digit9___67699721___Ctrl+Alt+Shift+9___'
+    WoW_CAS0    = 'ControlOrCommand+AltOrOption+Shift+Digit0___67699721___Ctrl+Alt+Shift+0___'
+    WoW_CASF1   = 'ControlOrCommand+AltOrOption+Shift+F1___67699721___Ctrl+Alt+Shift+F1___'
+    WoW_CASF2   = 'ControlOrCommand+AltOrOption+Shift+F2___67699721___Ctrl+Alt+Shift+F2___'
+    WoW_CASF3   = 'ControlOrCommand+AltOrOption+Shift+F3___67699721___Ctrl+Alt+Shift+F3___'
+    WoW_CASF5   = 'ControlOrCommand+AltOrOption+Shift+F5___67699721___Ctrl+Alt+Shift+F5___'
+    WoW_CASF6   = 'ControlOrCommand+AltOrOption+Shift+F6___67699721___Ctrl+Alt+Shift+F6___'
+    WoW_CASF7   = 'ControlOrCommand+AltOrOption+Shift+F7___67699721___Ctrl+Alt+Shift+F7___'
+    WoW_CASF8   = 'ControlOrCommand+AltOrOption+Shift+F8___67699721___Ctrl+Alt+Shift+F8___'
+    WoW_CASF9   = 'ControlOrCommand+AltOrOption+Shift+F9___67699721___Ctrl+Alt+Shift+F9___'
+    WoW_CASF10  = 'ControlOrCommand+AltOrOption+Shift+F10___67699721___Ctrl+Alt+Shift+F10___'
+    WoW_CASF11  = 'ControlOrCommand+AltOrOption+Shift+F11___67699721___Ctrl+Alt+Shift+F11___'
     Shift1      = 'Shift+Digit1___67699721___Shift+1___'
     ShiftP      = 'Shift+KeyP___67699721___Shift+P___'
     AltZ        = 'AltOrOption+KeyZ___67699721___Alt+Z___'
@@ -1495,8 +1495,8 @@ $AppSpecs = @(
             @{
                 name = 'Personaje & UI'
                 keys = @(
-                    @{ name = 'Montura';       label = 'Montura';     symbol = 'wow_mount';   accent = '#FBBF24'; bg = '#15120C'; badge = 'F13'; rpgFrame = $true; type = 'key'; key = $K.F13 }
-                    @{ name = 'Piedra Hogar';  label = 'Hogar';       symbol = 'wow_hearth';  accent = '#38BDF8'; bg = '#0D141C'; badge = 'F22'; rpgFrame = $true; type = 'key'; key = $K.F22 }
+                    @{ name = 'Montura';       label = 'Montura';     symbol = 'wow_mount';   accent = '#FBBF24'; bg = '#15120C'; badge = 'MNT'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS1 }
+                    @{ name = 'Piedra Hogar';  label = 'Hogar';       symbol = 'wow_hearth';  accent = '#38BDF8'; bg = '#0D141C'; badge = 'HS';  rpgFrame = $true; type = 'key'; key = $K.WoW_CAS2 }
                     @{ name = 'Mapa';          label = 'Mapa';        symbol = 'wow_map';     accent = '#F59E0B'; bg = '#15120C'; badge = 'M';   rpgFrame = $true; type = 'key'; key = $K.WoW_M }
                     @{ name = 'Bolsas';        label = 'Bolsas';      symbol = 'wow_bag';     accent = '#D97706'; bg = '#16110B'; badge = 'B';   rpgFrame = $true; type = 'key'; key = $K.WoW_B }
                     @{ name = 'Personaje';     label = 'Personaje';   symbol = 'wow_shield';  accent = '#60A5FA'; bg = '#0E131D'; badge = 'C';   rpgFrame = $true; type = 'key'; key = $K.WoW_C }
@@ -1509,29 +1509,29 @@ $AppSpecs = @(
             @{
                 name = 'Raid & M+'
                 keys = @(
-                    @{ name = 'Ready Check';   label = 'Ready';       symbol = 'wow_ready';  accent = '#43BB8F'; bg = '#0C1713'; badge = 'F14'; rpgFrame = $true; type = 'key'; key = $K.F14 }
-                    @{ name = 'Pull 10s';      label = 'Pull 10s';    symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#17120A'; badge = 'F15'; rpgFrame = $true; type = 'key'; key = $K.F15 }
-                    @{ name = 'Reload UI';     label = 'Reload UI';   symbol = 'wow_reload'; accent = '#5BB2D1'; bg = '#0D151A'; badge = 'F16'; rpgFrame = $true; type = 'key'; key = $K.F16 }
-                    @{ name = 'Obj Calavera';  label = 'Calavera';    symbol = 'wow_skull';  accent = '#F7F8F8'; bg = '#141417'; badge = 'F17'; rpgFrame = $true; type = 'key'; key = $K.F17 }
-                    @{ name = 'Obj Cruz';      label = 'Cruz';        symbol = 'wow_cross';  accent = '#E5485D'; bg = '#1B0E11'; badge = 'F18'; rpgFrame = $true; type = 'key'; key = $K.F18 }
-                    @{ name = 'Obj Luna';      label = 'Luna CC';     symbol = 'wm_moon';    accent = '#93C5FD'; bg = '#0E1420'; badge = 'F19'; rpgFrame = $true; type = 'key'; key = $K.F19 }
-                    @{ name = 'Quitar Marca';  label = 'Sin Marca';   symbol = 'wm_clear';   accent = '#8B8D93'; bg = '#131316'; badge = 'F20'; rpgFrame = $true; type = 'key'; key = $K.F20 }
-                    @{ name = 'Hero / Lust';   label = 'Hero / BL';   symbol = 'wow_lust';   accent = '#F387A1'; bg = '#1A0F14'; badge = 'F23'; rpgFrame = $true; type = 'key'; key = $K.F23 }
-                    @{ name = 'Pocion / HS';   label = 'Pocion';      symbol = 'wow_potion'; accent = '#E5485D'; bg = '#1B0E11'; badge = 'F24'; rpgFrame = $true; type = 'key'; key = $K.F24 }
+                    @{ name = 'Ready Check';   label = 'Ready';       symbol = 'wow_ready';  accent = '#43BB8F'; bg = '#0C1713'; badge = 'RDY'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS3 }
+                    @{ name = 'Pull 10s';      label = 'Pull 10s';    symbol = 'wow_pull';   accent = '#F59E0B'; bg = '#17120A'; badge = '10S'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS4 }
+                    @{ name = 'Reload UI';     label = 'Reload UI';   symbol = 'wow_reload'; accent = '#5BB2D1'; bg = '#0D151A'; badge = 'RL';  rpgFrame = $true; type = 'key'; key = $K.WoW_CAS5 }
+                    @{ name = 'Obj Calavera';  label = 'Calavera';    symbol = 'wow_skull';  accent = '#F7F8F8'; bg = '#141417'; badge = 'TM8'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS6 }
+                    @{ name = 'Obj Cruz';      label = 'Cruz';        symbol = 'wow_cross';  accent = '#E5485D'; bg = '#1B0E11'; badge = 'TM7'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS7 }
+                    @{ name = 'Obj Luna';      label = 'Luna CC';     symbol = 'wm_moon';    accent = '#93C5FD'; bg = '#0E1420'; badge = 'TM5'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS8 }
+                    @{ name = 'Quitar Marca';  label = 'Sin Marca';   symbol = 'wm_clear';   accent = '#8B8D93'; bg = '#131316'; badge = 'CLR'; rpgFrame = $true; type = 'key'; key = $K.WoW_CAS9 }
+                    @{ name = 'Hero / Lust';   label = 'Hero / BL';   symbol = 'wow_lust';   accent = '#F387A1'; bg = '#1A0F14'; badge = 'BL';  rpgFrame = $true; type = 'key'; key = $K.WoW_CAS0 }
+                    @{ name = 'Pocion / HS';   label = 'Pocion';      symbol = 'wow_potion'; accent = '#E5485D'; bg = '#1B0E11'; badge = 'POT'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF11 }
                 )
             },
             @{
                 name = 'Suelo (World Markers)'
                 keys = @(
-                    @{ name = 'Suelo Azul';      label = 'Cuadrado';   symbol = 'wm_square';   accent = '#38BDF8'; bg = '#0C161F'; badge = 'WM1'; rpgFrame = $true; type = 'key'; key = $K.ShiftF13 }
-                    @{ name = 'Suelo Verde';     label = 'Triangulo';  symbol = 'wm_triangle'; accent = '#43BB8F'; bg = '#0C1713'; badge = 'WM2'; rpgFrame = $true; type = 'key'; key = $K.ShiftF14 }
-                    @{ name = 'Suelo Morado';    label = 'Rombo';      symbol = 'wm_diamond';  accent = '#C084FC'; bg = '#160F1F'; badge = 'WM3'; rpgFrame = $true; type = 'key'; key = $K.ShiftF15 }
-                    @{ name = 'Suelo Rojo';      label = 'Cruz';       symbol = 'wow_cross';   accent = '#E5485D'; bg = '#1B0E11'; badge = 'WM4'; rpgFrame = $true; type = 'key'; key = $K.ShiftF16 }
-                    @{ name = 'Suelo Amarillo';  label = 'Estrella';   symbol = 'wm_star';     accent = '#FACC15'; bg = '#18150A'; badge = 'WM5'; rpgFrame = $true; type = 'key'; key = $K.ShiftF17 }
-                    @{ name = 'Suelo Naranja';   label = 'Circulo';    symbol = 'wm_circle';   accent = '#FB923C'; bg = '#19120B'; badge = 'WM6'; rpgFrame = $true; type = 'key'; key = $K.ShiftF18 }
-                    @{ name = 'Suelo Luna';      label = 'Luna';       symbol = 'wm_moon';     accent = '#93C5FD'; bg = '#0E1420'; badge = 'WM7'; rpgFrame = $true; type = 'key'; key = $K.ShiftF19 }
-                    @{ name = 'Suelo Calavera';  label = 'Calavera';   symbol = 'wow_skull';   accent = '#F7F8F8'; bg = '#141417'; badge = 'WM8'; rpgFrame = $true; type = 'key'; key = $K.ShiftF20 }
-                    @{ name = 'Limpiar Suelo';   label = 'Limpiar';    symbol = 'wm_clear';    accent = '#F387A1'; bg = '#1A0F14'; badge = 'CLR'; rpgFrame = $true; type = 'key'; key = $K.ShiftF21 }
+                    @{ name = 'Suelo Azul';      label = 'Cuadrado';   symbol = 'wm_square';   accent = '#38BDF8'; bg = '#0C161F'; badge = 'WM1'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF1 }
+                    @{ name = 'Suelo Verde';     label = 'Triangulo';  symbol = 'wm_triangle'; accent = '#43BB8F'; bg = '#0C1713'; badge = 'WM2'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF2 }
+                    @{ name = 'Suelo Morado';    label = 'Rombo';      symbol = 'wm_diamond';  accent = '#C084FC'; bg = '#160F1F'; badge = 'WM3'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF3 }
+                    @{ name = 'Suelo Rojo';      label = 'Cruz';       symbol = 'wow_cross';   accent = '#E5485D'; bg = '#1B0E11'; badge = 'WM4'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF5 }
+                    @{ name = 'Suelo Amarillo';  label = 'Estrella';   symbol = 'wm_star';     accent = '#FACC15'; bg = '#18150A'; badge = 'WM5'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF6 }
+                    @{ name = 'Suelo Naranja';   label = 'Circulo';    symbol = 'wm_circle';   accent = '#FB923C'; bg = '#19120B'; badge = 'WM6'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF7 }
+                    @{ name = 'Suelo Luna';      label = 'Luna';       symbol = 'wm_moon';     accent = '#93C5FD'; bg = '#0E1420'; badge = 'WM7'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF8 }
+                    @{ name = 'Suelo Calavera';  label = 'Calavera';   symbol = 'wow_skull';   accent = '#F7F8F8'; bg = '#141417'; badge = 'WM8'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF9 }
+                    @{ name = 'Limpiar Suelo';   label = 'Limpiar';    symbol = 'wm_clear';    accent = '#F387A1'; bg = '#1A0F14'; badge = 'CLR'; rpgFrame = $true; type = 'key'; key = $K.WoW_CASF10 }
                 )
             },
             @{
