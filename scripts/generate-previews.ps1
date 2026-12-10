@@ -52,11 +52,14 @@ function Render-PlaceholderTile([string]$title, [string]$sub, [string]$accentHex
 }
 
 $NativeLabels = @{
-    '$DefaultWin___MediaPlayPause' = @('MEDIA', 'Play/Pause', '#34D399')
-    '$DefaultWin___MediaNextTrack' = @('MEDIA', 'Next Track', '#34D399')
-    '$DefaultWin___WindowsScreenshot' = @('WIN', 'Screenshot', '#38BDF8')
-    '$DefaultWin___WindowsExplorer' = @('WIN', 'Explorer', '#FBBF24')
-    '$DefaultWin___ResetVolume' = @('AUDIO', 'Mute Vol', '#F87171')
+    '$DefaultWin___MediaPrevTrack' = @('MEDIA', 'Prev Track', '#43BB8F')
+    '$DefaultWin___MediaPlayPause' = @('MEDIA', 'Play/Pause', '#43BB8F')
+    '$DefaultWin___MediaNextTrack' = @('MEDIA', 'Next Track', '#43BB8F')
+    '$DefaultWin___WindowsScreenshot' = @('WIN', 'Screenshot', '#5BB2D1')
+    '$DefaultWin___WindowsExplorer' = @('WIN', 'Explorer', '#F5B74F')
+    '$DefaultWin___WindowsEmoji' = @('WIN', 'Emoji', '#F387A1')
+    '$DefaultWin___ResetVolume' = @('AUDIO', 'Mute Vol', '#E5485D')
+    '$@Generic___@AdjustmentAsCommand___$DefaultWin#¤%&+?Volume' = @('AUDIO', 'Volume', '#F387A1')
     '$AgentPad___#DynamicFolder___DynamicFolder#Loupedeck.AgentPadPlugin.AgentPadWorkspaceFolder' = @('LIVE', 'AgentPad', '#F387A1')
     '$Cursor___#DynamicFolder___DynamicFolder#Loupedeck.CursorPlugin.AgentsDynamicFolder' = @('LIVE', 'Cursor Agents', '#22D3EE')
     '$Cursor___Loupedeck.CursorPlugin.NewSessionCommand' = @('NEW', 'Session', '#38BDF8')
@@ -156,9 +159,10 @@ $wowProf = (Get-ChildItem "$StageDir\Applications\Wow\Profiles" -Directory | Sel
 $curProf = (Get-ChildItem "$StageDir\Applications\Cursor\Profiles" -Directory | Select-Object -First 1).FullName
 $disProf = (Get-ChildItem "$StageDir\Applications\Discord\Profiles" -Directory | Select-Object -First 1).FullName
 
-Render-DeckPreview $defProf 0 "Page 1 — General Launcher"       (Join-Path $OutDir 'general-page1.png')
-Render-DeckPreview $defProf 1 "Page 2 — AI Coding Agents"       (Join-Path $OutDir 'agents-page2.png')
-Render-DeckPreview $defProf 2 "Page 3 — Gaming & Discord"       (Join-Path $OutDir 'gaming-page3.png')
+Render-DeckPreview $defProf 0 "Page 1 — Home (Music & System)"  (Join-Path $OutDir 'general-page1.png')
+Render-DeckPreview $defProf 1 "Page 2 — Daily Apps"             (Join-Path $OutDir 'apps-page2.png')
+Render-DeckPreview $defProf 2 "Page 3 — AI Coding Agents"       (Join-Path $OutDir 'agents-page2.png')
+Render-DeckPreview $defProf 3 "Page 4 — Gaming & Discord"       (Join-Path $OutDir 'gaming-page3.png')
 Render-DeckPreview $wowProf 0 "WoW — Personaje & UI (RPG)"      (Join-Path $OutDir 'wow-character.png')
 Render-DeckPreview $wowProf 1 "WoW — Raid & M+ (F14-F24)"       (Join-Path $OutDir 'wow-raid.png')
 Render-DeckPreview $wowProf 2 "WoW — Suelo / World Markers"     (Join-Path $OutDir 'wow-world-markers.png')

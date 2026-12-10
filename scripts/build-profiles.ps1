@@ -635,50 +635,41 @@ function New-KeyIconPng {
 
     if ($logoBmp -ne $null) {
         try {
-            $g.Clear($v3Bg)
-            $tilePath = New-RoundedRectPath 3 3 84 84 14
             if ($isFull) {
-                $st = $g.Save()
-                $g.SetClip($tilePath)
-                $g.DrawImage($logoBmp, 3, 3, 84, 84)
-                $g.Restore($st)
-                $borderPen = New-Object System.Drawing.Pen($v3Line, 1.4)
-                $g.DrawPath($borderPen, $tilePath)
-                $borderPen.Dispose()
+                $g.Clear([System.Drawing.Color]::Black)
+                $g.DrawImage($logoBmp, 0, 0, $size, $size)
             } else {
-                $bgBrush = New-Object System.Drawing.SolidBrush($v3Surface)
+                $g.Clear($v3Bg)
+                $tilePath = New-RoundedRectPath 3 3 84 84 16
+                $bgBrush = New-Object System.Drawing.SolidBrush((Convert-Color $BgHex))
                 $g.FillPath($bgBrush, $tilePath)
-                $borderPen = New-Object System.Drawing.Pen($v3Line, 1.4)
+                $borderPen = New-Object System.Drawing.Pen((Convert-Color $AccentHex 145), 2.0)
                 $g.DrawPath($borderPen, $tilePath)
-                # Subtle retamal.xyz bottom accent rail
-                $railBrush = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 220))
-                $railPath = New-RoundedRectPath 33 82 24 2.6 1.3
-                $g.FillPath($railBrush, $railPath)
-                $railPath.Dispose(); $railBrush.Dispose(); $bgBrush.Dispose(); $borderPen.Dispose()
+                $tilePath.Dispose(); $bgBrush.Dispose(); $borderPen.Dispose()
 
                 if ($Label) {
-                    $g.DrawImage($logoBmp, 22, 10, 46, 46)
+                    $g.DrawImage($logoBmp, 20, 9, 50, 50)
                     $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
-                    $f = New-Object System.Drawing.Font('Segoe UI Variable Display', 11.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                    $f = New-Object System.Drawing.Font('Segoe UI Semibold', 11.5, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
                     $lb = New-Object System.Drawing.SolidBrush($v3Text)
-                    $g.DrawString($Label, $f, $lb, (New-Object System.Drawing.RectangleF(4, 58, 82, 22)), $sf)
+                    $g.DrawString($Label, $f, $lb, (New-Object System.Drawing.RectangleF(4, 61, 82, 24)), $sf)
                     $f.Dispose(); $lb.Dispose(); $sf.Dispose()
                 } else {
-                    $g.DrawImage($logoBmp, 15, 13, 60, 60)
+                    # Big prominent logo (exact previous iteration sizing)
+                    $g.DrawImage($logoBmp, 11, 11, 68, 68)
                 }
             }
-            $tilePath.Dispose()
 
             if ($Badge) {
                 $bw = [Math]::Max(28, ($Badge.Length * 7.2) + 10)
                 $bx = 84 - $bw
-                $bp = New-RoundedRectPath $bx 6 $bw 16 5
+                $bp = New-RoundedRectPath $bx 5 $bw 18 6
                 $bb = New-Object System.Drawing.SolidBrush((Convert-Color $AccentHex 245))
                 $g.FillPath($bb, $bp)
-                $bf = New-Object System.Drawing.Font('Cascadia Mono SemiBold', 9.0, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                $bf = New-Object System.Drawing.Font('Cascadia Mono SemiBold', 9.2, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
                 $bt = New-Object System.Drawing.SolidBrush($v3Ink)
                 $sf = New-Object System.Drawing.StringFormat; $sf.Alignment='Center'; $sf.LineAlignment='Center'
-                $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 6, $bw, 16)), $sf)
+                $g.DrawString($Badge, $bf, $bt, (New-Object System.Drawing.RectangleF($bx, 5, $bw, 18)), $sf)
                 $bp.Dispose(); $bb.Dispose(); $bf.Dispose(); $bt.Dispose(); $sf.Dispose()
             }
         } finally {
@@ -1708,11 +1699,12 @@ foreach ($app in $AppSpecs) {
 }
 
 # ==============================================================================
-# DEFAULT GENERAL PROFILE (@_defaultwin) — 4 PAGES, ALL REAL LOGOS!
-# Page 1: General
-# Page 2: Agentes (Claude, Codex, Antigravity, Cursor, Grok Bot, agy CLI, OpenCode, GitHub, AgentPad Live)
-# Page 3: Videojuegos y tal (Battle.net, WoW, Overwatch, Hearthstone, CurseForge, Spotify, Razer, NVIDIA, YouTube)
-# Page 4: Monitor Live (AgentPad 9 live slots directly)
+# DEFAULT GENERAL PROFILE (@_defaultwin) — 5 PAGES, ORIGINAL HOME + ALL REAL LOGOS!
+# Page 1: Home (Original Music & System controls: Prev / Play / Next / Mute / Vol / Emoji / Logi / Screenshot / Explorer)
+# Page 2: Apps (Firefox, Notion, Obsidian, Granola, Pencil, Gmail, Spotify, Discord, YouTube)
+# Page 3: Agentes (Claude, Codex, Antigravity, Cursor, Grok Bot, agy CLI, OpenCode, GitHub, AgentPad Live)
+# Page 4: Videojuegos y tal (Battle.net, WoW, Overwatch, Hearthstone, CurseForge, Spotify, Discord, NVIDIA, YouTube)
+# Page 5: Monitor Live (AgentPad 9 live slots directly — retamal.xyz v3 Signal Pink)
 # ==============================================================================
 $defFolder = '@_defaultwin'
 $defProfileId = '3A411F6A2BF9486EABAFADFD26B063CB'
@@ -1720,20 +1712,38 @@ $defDir = Join-Path $AppsStageDir $defFolder
 $defProfDir = Join-Path (Join-Path $defDir 'Profiles') $defProfileId
 New-Item -ItemType Directory -Force -Path $defProfDir, (Join-Path $defProfDir 'metadata') | Out-Null
 
+$LogiOptionsIct = if ($BackupIconsDir) { Join-Path $BackupIconsDir '$@Generic___@Macro___6973C7EB2C71468ABC82C88F49882625.ict' } else { '' }
+$LogiOptionsExe = 'C:\Program Files\LogiOptionsPlus\logioptionsplus.exe'
+
 $DefPageSpecs = @(
     @{
         id = '9F1D2717281A456F92813D569DFD2E9B'
-        name = 'General'
+        name = 'Home'
+        keys = @(
+            @{ name = 'Prev Track';   nativeRef = '$DefaultWin___MediaPrevTrack' }
+            @{ name = 'Play Pause';   nativeRef = '$DefaultWin___MediaPlayPause' }
+            @{ name = 'Next Track';   nativeRef = '$DefaultWin___MediaNextTrack' }
+            @{ name = 'Mute Vol';     nativeRef = '$DefaultWin___ResetVolume' }
+            @{ name = 'Volume';       nativeRef = '$@Generic___@AdjustmentAsCommand___$DefaultWin#¤%&+?Volume' }
+            @{ name = 'Emoji';        nativeRef = '$DefaultWin___WindowsEmoji' }
+            @{ name = 'Logi Options+';label = ''; ictIcon = $LogiOptionsIct; exeIcon = $LogiOptionsExe; accent = '#F387A1'; bg = '#111113'; type = 'app'; exe = $LogiOptionsExe; workDir = 'C:\Program Files\LogiOptionsPlus' }
+            @{ name = 'Screenshot';   nativeRef = '$DefaultWin___WindowsScreenshot' }
+            @{ name = 'Explorer';     nativeRef = '$DefaultWin___WindowsExplorer' }
+        )
+    },
+    @{
+        id = (New-DeterministicGuid 'default-v5-page-apps')
+        name = 'Apps'
         keys = @(
             @{ name = 'Firefox';      label = ''; logoPng = $WL.Firefox;  accent = '#FB923C'; bg = '#151218'; type = 'app'; exe = 'shell:AppsFolder\Mozilla.Firefox_n80bbvh6b1yt2!App' }
             @{ name = 'Notion';       label = ''; logoPng = $WL.Notion;   accent = '#E2E8F0'; bg = '#14161C'; type = 'app'; exe = $EXE.Notion;   workDir = (Split-Path -Parent $EXE.Notion) }
             @{ name = 'Obsidian';     label = ''; logoPng = $WL.Obsidian; accent = '#A78BFA'; bg = '#161221'; type = 'app'; exe = $EXE.Obsidian; workDir = (Split-Path -Parent $EXE.Obsidian) }
             @{ name = 'Granola';      label = ''; logoPng = $WL.Granola;  accent = '#4ADE80'; bg = '#111A14'; type = 'app'; exe = $EXE.Granola;  workDir = (Split-Path -Parent $EXE.Granola) }
-            @{ name = 'Pencil';       label = ''; exeIcon = $EXE.Pencil;  accent = '#F472B6'; bg = '#1B1118'; type = 'app'; exe = $EXE.Pencil;   workDir = (Split-Path -Parent $EXE.Pencil) }
+            @{ name = 'Pencil';       label = ''; exeIcon = $EXE.Pencil;  accent = '#F387A1'; bg = '#1B1118'; type = 'app'; exe = $EXE.Pencil;   workDir = (Split-Path -Parent $EXE.Pencil) }
             @{ name = 'Gmail';        label = ''; logoPng = $WL.Gmail;    accent = '#F87171'; bg = '#1A1214'; type = 'url'; url = 'https://gmail.com' }
-            @{ name = 'Play Pause';   nativeRef = '$DefaultWin___MediaPlayPause' }
-            @{ name = 'Screenshot';   nativeRef = '$DefaultWin___WindowsScreenshot' }
-            @{ name = 'Explorer';     nativeRef = '$DefaultWin___WindowsExplorer' }
+            @{ name = 'Spotify';      label = ''; logoPng = $WL.Spotify;  accent = '#43BB8F'; bg = '#0E1A12'; type = 'app'; exe = 'shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify' }
+            @{ name = 'Discord';      label = ''; logoPng = $WL.Discord;  accent = '#5865F2'; bg = '#121426'; type = 'app'; exe = $EXE.Discord; args = '--processStart Discord.exe'; workDir = (Split-Path -Parent $EXE.Discord) }
+            @{ name = 'AgentPad Live'; nativeRef = $AGENTPAD_WORKSPACE }
         )
     },
     @{
